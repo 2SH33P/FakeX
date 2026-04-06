@@ -1,8 +1,8 @@
 # Design System Document
 
-## 1. Overview & Creative North Star: "The Silent Curator"
+## 1. Overview & Creative North Star: "FakeX"
 
-This design system is built upon the concept of **"The Silent Curator."** In a world of digital noise, this system seeks to provide an ultra-minimalist, high-end editorial environment where Simplified Chinese typography is treated as a structural element rather than just information. 
+This design system is built upon the concept of **"FakeX."** In a world of digital noise, this system seeks to provide an ultra-minimalist, high-end editorial environment where Simplified Chinese typography is treated as a structural element rather than just information. 
 
 By merging the raw impact of "Organic Brutalism" with the precision of "High-Contrast Minimalism," we move away from the generic social media feed. We break the traditional grid through **intentional asymmetry**—using generous negative space to let content breathe and high-contrast typography scales to establish an authoritative voice. This isn't just a platform; it’s a digital gallery for thought.
 

@@ -3,15 +3,15 @@
   <head>
   
   <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" name="viewport" />
   <meta content="114514." name="description" />
   <meta content="#39c5bb" name="theme-color" />
-  <meta content="SHEEP-SHEEP | X.com" property="og:title" />
+  <meta content="SHEEP-SHEEP | FakeX" property="og:title" />
   <meta content="114514." property="og:description" />
   <meta content="website" property="og:type" />
-  <meta content="SHEEP-SHEEP | X.com" name="twitter:title" />
+  <meta content="SHEEP-SHEEP | FakeX" name="twitter:title" />
   <meta content="114514." name="twitter:description" />
-  <title>SHEEP-SHEEP | X.com</title>
+  <title>SHEEP-SHEEP | FakeX</title>
   
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fontsapi.zeoseven.com/256/main/result.css" rel="stylesheet" />
@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <script>
     (() => {
-      const key = "silent-curator-theme-mode";
+      const key = "fakex-theme-mode";
       const saved = localStorage.getItem(key);
       const hour = new Date().getHours();
       const autoDark = hour >= 19 || hour < 7;
@@ -31,12 +31,12 @@
       const shouldDark = mode === "dark" || (mode === "auto" && autoDark);
       document.documentElement.dataset.themeMode = mode;
       document.documentElement.classList.toggle("dark-mode", shouldDark);
-      window.__setSilentCuratorTheme = (nextMode) => {
+      window.__setFakeXTheme = (nextMode) => {
         localStorage.setItem(key, nextMode);
         const nextDark = nextMode === "dark" || (nextMode === "auto" && (new Date().getHours() >= 19 || new Date().getHours() < 7));
         document.documentElement.dataset.themeMode = nextMode;
         document.documentElement.classList.toggle("dark-mode", nextDark);
-        window.dispatchEvent(new CustomEvent("silent-curator-theme-change", { detail: { mode: nextMode, dark: nextDark } }));
+        window.dispatchEvent(new CustomEvent("fakex-theme-change", { detail: { mode: nextMode, dark: nextDark } }));
       };
     })();
   </script>
@@ -46,6 +46,11 @@
       const ZOOM_STEP = 0.25;
       const MIN_SCALE = 1;
       const MAX_SCALE = 4;
+      const getDistance = ([firstPointer, secondPointer]) => Math.hypot(secondPointer.x - firstPointer.x, secondPointer.y - firstPointer.y);
+      const getCenter = ([firstPointer, secondPointer]) => ({
+        x: (firstPointer.x + secondPointer.x) / 2,
+        y: (firstPointer.y + secondPointer.y) / 2
+      });
       const getFileName = (source) => {
         try {
           const pathname = new URL(source, window.location.href).pathname;
@@ -114,11 +119,18 @@
         let scale = 1;
         let translateX = 0;
         let translateY = 0;
-        let pointerId = null;
-        let pointerStartX = 0;
-        let pointerStartY = 0;
+        let dragPointerId = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
         let translateStartX = 0;
         let translateStartY = 0;
+        let pinchStartDistance = 0;
+        let pinchStartScale = MIN_SCALE;
+        let pinchStartCenterX = 0;
+        let pinchStartCenterY = 0;
+        let pinchStartTranslateX = 0;
+        let pinchStartTranslateY = 0;
+        const activePointers = new Map();
 
         const applyTransform = () => {
           viewerImage.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
@@ -126,7 +138,7 @@
           zoomOutButton.disabled = scale <= MIN_SCALE;
           zoomInButton.disabled = scale >= MAX_SCALE;
           resetButton.disabled = scale === MIN_SCALE && translateX === 0 && translateY === 0;
-          viewerViewport.classList.toggle("is-draggable", scale > MIN_SCALE);
+          viewerViewport.classList.toggle("is-draggable", scale > MIN_SCALE && activePointers.size < 2);
         };
 
         const resetTransform = () => {
@@ -145,11 +157,46 @@
           applyTransform();
         };
 
-        const finishDrag = () => {
-          if (pointerId !== null && viewerViewport.hasPointerCapture(pointerId)) {
-            viewerViewport.releasePointerCapture(pointerId);
+        const syncPointerMode = () => {
+          viewerViewport.classList.remove("is-dragging");
+          dragPointerId = null;
+
+          const pointers = [...activePointers.entries()].map(([id, point]) => ({
+            id,
+            ...point
+          }));
+          if (pointers.length >= 2) {
+            const pinchPointers = pointers.slice(0, 2);
+            const center = getCenter(pinchPointers);
+            pinchStartDistance = getDistance(pinchPointers) || 1;
+            pinchStartScale = scale;
+            pinchStartCenterX = center.x;
+            pinchStartCenterY = center.y;
+            pinchStartTranslateX = translateX;
+            pinchStartTranslateY = translateY;
+            return;
           }
-          pointerId = null;
+
+          pinchStartDistance = 0;
+          if (pointers.length === 1 && scale > MIN_SCALE) {
+            dragPointerId = pointers[0].id;
+            dragStartX = pointers[0].x;
+            dragStartY = pointers[0].y;
+            translateStartX = translateX;
+            translateStartY = translateY;
+          }
+        };
+
+        const clearPointerState = () => {
+          [...activePointers.keys()].forEach((pointerId) => {
+            if (viewerViewport.hasPointerCapture(pointerId)) {
+              viewerViewport.releasePointerCapture(pointerId);
+            }
+          });
+          activePointers.clear();
+          dragPointerId = null;
+          pinchStartDistance = 0;
+          pinchStartScale = MIN_SCALE;
           viewerViewport.classList.remove("is-dragging");
         };
 
@@ -165,7 +212,7 @@
           scale = MIN_SCALE;
           translateX = 0;
           translateY = 0;
-          finishDrag();
+          clearPointerState();
           applyTransform();
           if (activeTrigger && typeof activeTrigger.focus === "function") {
             activeTrigger.focus();
@@ -235,40 +282,70 @@
         resetButton.addEventListener("click", resetTransform);
 
         viewerViewport.addEventListener("pointerdown", (event) => {
-          if (viewer.hidden || event.button !== 0 || scale <= MIN_SCALE) {
+          if (viewer.hidden || (event.pointerType === "mouse" && event.button !== 0)) {
             return;
           }
-          pointerId = event.pointerId;
-          pointerStartX = event.clientX;
-          pointerStartY = event.clientY;
-          translateStartX = translateX;
-          translateStartY = translateY;
-          viewerViewport.classList.add("is-dragging");
+          activePointers.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY
+          });
           viewerViewport.setPointerCapture(event.pointerId);
-        });
-
-        viewerViewport.addEventListener("pointermove", (event) => {
-          if (pointerId !== event.pointerId) {
-            return;
-          }
-          translateX = translateStartX + (event.clientX - pointerStartX);
-          translateY = translateStartY + (event.clientY - pointerStartY);
+          syncPointerMode();
           applyTransform();
         });
 
-        viewerViewport.addEventListener("pointerup", (event) => {
-          if (pointerId !== event.pointerId) {
+        viewerViewport.addEventListener("pointermove", (event) => {
+          if (!activePointers.has(event.pointerId)) {
             return;
           }
-          finishDrag();
+          activePointers.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY
+          });
+
+          const pointers = [...activePointers.entries()].map(([id, point]) => ({
+            id,
+            ...point
+          }));
+          if (pointers.length >= 2) {
+            const pinchPointers = pointers.slice(0, 2);
+            const nextDistance = getDistance(pinchPointers) || pinchStartDistance || 1;
+            const nextCenter = getCenter(pinchPointers);
+            scale = clamp(pinchStartScale * (nextDistance / (pinchStartDistance || 1)), MIN_SCALE, MAX_SCALE);
+            translateX = pinchStartTranslateX + (nextCenter.x - pinchStartCenterX);
+            translateY = pinchStartTranslateY + (nextCenter.y - pinchStartCenterY);
+            if (scale === MIN_SCALE) {
+              translateX = 0;
+              translateY = 0;
+            }
+            applyTransform();
+            return;
+          }
+
+          if (dragPointerId !== event.pointerId || scale <= MIN_SCALE) {
+            return;
+          }
+
+          viewerViewport.classList.add("is-dragging");
+          translateX = translateStartX + (event.clientX - dragStartX);
+          translateY = translateStartY + (event.clientY - dragStartY);
+          applyTransform();
         });
 
-        viewerViewport.addEventListener("pointercancel", (event) => {
-          if (pointerId !== event.pointerId) {
+        const endPointerInteraction = (event) => {
+          if (!activePointers.has(event.pointerId)) {
             return;
           }
-          finishDrag();
-        });
+          activePointers.delete(event.pointerId);
+          if (viewerViewport.hasPointerCapture(event.pointerId)) {
+            viewerViewport.releasePointerCapture(event.pointerId);
+          }
+          syncPointerMode();
+          applyTransform();
+        };
+
+        viewerViewport.addEventListener("pointerup", endPointerInteraction);
+        viewerViewport.addEventListener("pointercancel", endPointerInteraction);
 
         viewerViewport.addEventListener(
           "wheel",
@@ -403,7 +480,7 @@
   <div class="mb-12">
     <a class="block" href="./index.html">
       
-      <h1 class="brand-title text-2xl font-black tracking-tighter text-zinc-900">X.com</h1>
+      <h1 class="brand-title text-2xl font-black tracking-tighter text-zinc-900">FakeX</h1>
       <p class="tracking-tight font-bold opacity-50 text-xs mt-1">114514.</p>
     </a>
     <div class="mt-5">
@@ -515,10 +592,10 @@
     buttons.forEach((button) => {
       button.addEventListener("click", () => {
         const mode = document.documentElement.dataset.themeMode || "auto";
-        window.__setSilentCuratorTheme(nextMode(mode));
+        window.__setFakeXTheme(nextMode(mode));
       });
     });
-    window.addEventListener("silent-curator-theme-change", updateButtons);
+    window.addEventListener("fakex-theme-change", updateButtons);
     updateButtons();
   })();
 </script>

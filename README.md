@@ -1,4 +1,4 @@
-# The Fake X
+# FakeX
 
 一个使用 Node.js 和 EJS 构建的极简内容站点。
 

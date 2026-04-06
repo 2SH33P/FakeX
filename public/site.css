@@ -1,5 +1,13 @@
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 :root {
@@ -35,10 +43,42 @@ body {
   background: var(--page-bg);
   color: var(--page-fg);
   font-family: var(--font-body);
+  width: 100%;
+  min-width: 0;
 }
 
 img {
   display: block;
+  max-width: 100%;
+}
+
+header.sticky > div,
+header.sticky > div > *,
+.content-card,
+.glass-panel,
+.content-card > *,
+.glass-panel > *,
+.markdown-body,
+.content-metric,
+.metric-value,
+.user-name,
+.image-viewer__meta,
+.image-viewer__caption {
+  min-width: 0;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+a,
+span,
+label,
+button {
+  overflow-wrap: anywhere;
 }
 
 a {
@@ -744,6 +784,22 @@ html.dark-mode [class*="border-outline-variant/10"] {
   .mobile-page-padding {
     padding-left: 1rem !important;
     padding-right: 1rem !important;
+  }
+
+  header.sticky > div {
+    flex-wrap: wrap;
+    gap: 1rem !important;
+    align-items: flex-start !important;
+  }
+
+  header.sticky form,
+  .page-header-search {
+    width: 100%;
+    max-width: none !important;
+  }
+
+  .page-header-search input {
+    font-size: 1rem !important;
   }
 
   .app-shell {

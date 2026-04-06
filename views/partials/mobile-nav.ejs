@@ -43,10 +43,10 @@
     buttons.forEach((button) => {
       button.addEventListener("click", () => {
         const mode = document.documentElement.dataset.themeMode || "auto";
-        window.__setSilentCuratorTheme(nextMode(mode));
+        window.__setFakeXTheme(nextMode(mode));
       });
     });
-    window.addEventListener("silent-curator-theme-change", updateButtons);
+    window.addEventListener("fakex-theme-change", updateButtons);
     updateButtons();
   })();
 </script>
