@@ -1,0 +1,5 @@
+<% if (flash && (flash.error || flash.status)) { %>
+  <div class="rounded-2xl px-5 py-4 text-sm font-medium <%= flash.error ? 'bg-error-container text-on-error-container' : 'bg-surface-container-low text-on-surface' %>">
+    <%= flash.error || flash.status %>
+  </div>
+<% } %>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Silent Curator - 短推文详情</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f3f3f4",
+                    "surface-variant": "#e2e2e2",
+                    "surface-container-high": "#e8e8e8",
+                    "on-primary-fixed-variant": "#474747",
+                    "surface-bright": "#f9f9f9",
+                    "surface-container-highest": "#e2e2e2",
+                    "surface-tint": "#5e5e5e",
+                    "primary-container": "#b2b2b2",
+                    "surface": "#f9f9f9",
+                    "primary-fixed": "#e2e2e2",
+                    "primary-fixed-dim": "#c6c6c6",
+                    "outline-variant": "#bbc9c7",
+                    "on-background": "#1a1c1c",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#75f7ec",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#00504b",
+                    "inverse-primary": "#c6c6c6",
+                    "error": "#ba1a1a",
+                    "on-primary-container": "#444444",
+                    "tertiary": "#006a64",
+                    "on-tertiary-container": "#004d49",
+                    "tertiary-container": "#39c5bb",
+                    "on-secondary-container": "#00716a",
+                    "on-primary-fixed": "#1b1b1b",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#55dad0",
+                    "on-error": "#ffffff",
+                    "on-surface-variant": "#3c4948",
+                    "secondary-container": "#75f7ec",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#55dad0",
+                    "inverse-on-surface": "#f0f1f1",
+                    "outline": "#6c7a78",
+                    "surface-container": "#eeeeee",
+                    "inverse-surface": "#2f3131",
+                    "on-primary": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary": "#5e5e5e",
+                    "on-surface": "#1a1c1c",
+                    "on-secondary-fixed": "#00201e",
+                    "tertiary-fixed": "#75f7ec",
+                    "on-tertiary-fixed-variant": "#00504b",
+                    "secondary": "#006a64",
+                    "on-tertiary-fixed": "#00201e",
+                    "background": "#f9f9f9",
+                    "surface-dim": "#dadada"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter", "Noto Sans SC"],
+                    "body": ["Inter", "Noto Sans SC"],
+                    "label": ["Inter", "Noto Sans SC"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background-color: #f9f9f9; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .glass-composer { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); }
+    </style>
+</head>
+<body class="text-on-surface">
+<div class="flex min-h-screen max-w-7xl mx-auto">
+<!-- SideNavBar - JSON Defined -->
+<aside class="hidden md:flex flex-col h-screen sticky top-0 border-r-0 bg-[#f9f9f9] dark:bg-zinc-950 bg-opacity-80 backdrop-blur-xl py-12 px-8 min-w-[280px] w-[280px]">
+<div class="mb-12">
+<h1 class="text-2xl font-black tracking-tighter text-zinc-900 dark:text-zinc-50">Silent Curator</h1>
+<p class="text-xs tracking-widest text-zinc-400 mt-1 uppercase">Minimalist Thought Gallery</p>
+</div>
+<nav class="flex flex-col space-y-6 flex-grow">
+<!-- Active Item: 首页 (Home context for general browsing) -->
+<a class="text-zinc-900 dark:text-zinc-50 border-l-4 border-[#39c5bb] pl-4 transition-all duration-300 flex items-center gap-3 font-bold" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span>首页</span>
+</a>
+<a class="text-zinc-400 dark:text-zinc-600 pl-5 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+<span>关于</span>
+</a>
+</nav>
+<div class="mt-auto space-y-4">
+<button class="w-full py-4 bg-[#1b1b1b] text-white rounded-full font-bold transition-transform scale-95 active:scale-90 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+                    发送短推文
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 min-w-0">
+<!-- TopNavBar - JSON Defined -->
+<header class="sticky top-0 w-full z-50 bg-[#f9f9f9]/80 dark:bg-zinc-950/80 backdrop-blur-md shadow-[0_40px_40px_-15px_rgba(0,0,0,0.04)]">
+<div class="flex justify-between items-center px-10 py-6 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-4">
+<span class="md:hidden text-xl font-black text-zinc-900 tracking-tighter">Silent Curator</span>
+<div class="hidden md:flex items-center gap-1 text-zinc-400 text-sm">
+<span class="material-symbols-outlined text-sm" data-icon="arrow_back">arrow_back</span>
+<span>返回</span>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="hidden md:block relative">
+<input class="bg-surface-container-highest border-none rounded-full px-6 py-2 text-sm focus:ring-2 focus:ring-tertiary-container w-64" placeholder="搜索内容..." type="text"/>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400" data-icon="search">search</span>
+</div>
+<button class="bg-gradient-to-r from-secondary to-tertiary-container text-white px-6 py-2 rounded-full text-sm font-medium hover:opacity-80 transition-opacity active:opacity-60">
+                            发送长文章
+                        </button>
+<img alt="User Avatar" class="w-10 h-10 rounded-full object-cover grayscale hover:grayscale-0 transition-all cursor-pointer" data-alt="portrait of a professional man with clean aesthetic and neutral background for profile avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWhumDDPuYiB0wYuqHsNsP76iByOyJ_jSQkvPkK2fzpOKHScsgvR7k0kMZpFFUqbiCUnNx0p0JaytNKqS8xblH77arwG0Jo_fbDLT28bb9cwOhNUnt7QAz-39BBCzLcIwY351qaytXGShOyIIDrzpv4B4kjKXzpNzpH37f7q8P8IPfD-hhkwQtT8X50xfP9rEll_AdInxaD-1zVgLtTrqxIGlUmd-NI_flpXRCDTt0Sy9NycLsMBr5sqbj3dzC6J7_SNRtbQKqryvp"/>
+</div>
+</div>
+</header>
+<div class="px-6 md:px-16 py-12 max-w-4xl">
+<!-- Post Detail Card -->
+<article class="bg-surface-container-lowest rounded-xl p-8 md:p-12 mb-12">
+<!-- User Info Section -->
+<div class="flex items-center justify-between mb-10">
+<div class="flex items-center gap-4">
+<img alt="Author" class="w-12 h-12 rounded-full object-cover" data-alt="minimalist portrait of a creative individual with soft natural lighting and neutral tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm7nWdJqzK43bIWuHtWrXkAirtu9PGecDxNMrEFseFoxQxBdQhYaMeKF9bOm4FOTCs1toZWug8Rq9PYaAmKXYeBnAwAvUAZ58Jb3kSj5nfipyUtvvlCp7Uz6QE2-Aj0zkcVCYouDNh0szzlTL87ZRyqULL6uOZdsW-V11PjXKVj2w8Pt13jh_Wq66fSJlF5cs_OrAP2A-Gjz-FACg3Tn3PUxkXaA-HWcKI9yIIxMbvqoPLz3YufqlKzcfW4tDR2q94EnAb1sITrP2P"/>
+<div>
+<h2 class="text-zinc-900 font-bold text-lg tracking-tight">林深见鹿</h2>
+<p class="text-zinc-400 text-sm tracking-wide">@deep_forest • 2小时前</p>
+</div>
+</div>
+<button class="text-zinc-400 hover:text-tertiary-container">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<!-- Main Post Content -->
+<div class="mb-10">
+<p class="text-2xl md:text-3xl text-zinc-900 leading-[1.7] font-medium tracking-tight">
+                            在这个过度互联的时代，沉默反而成了一种奢侈。我们要学的不是如何表达，而是如何有尊严地保持缄默，在空白处留下思考的余地。
+                        </p>
+</div>
+<!-- Visual Accent Image (Asymmetric layout) -->
+<div class="mb-12 rounded-xl overflow-hidden aspect-[16/9]">
+<img alt="Post Visual" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" data-alt="ultra minimalist indoor scene with a single designer chair casting long dramatic shadows on a white wall" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcQUxwNTlutuLFq74Ol7HkZPTc1KqHN4zpRgTPTVRZcBA2LCjKthr1pSyYjsPJ-80JMHinD6dwgkiVOKReKtLxX-vhYxA31T_2e_I5W2BUAOoWgo0Nb0ae-mMR7KssfbElAln-YdtQgYp_qpwV2KXCWTuSYeFzFuAUNqDUidrgWAEILL4vWr31bzaQPsGGDTUxJkX2U8hKEg_VkkGdwwnvx2yiSd0vMTeTFhtxNik1iEylU5J2ojR_uVwtx3ROQljdJm1KbywLDoVI"/>
+</div>
+<!-- Detailed Metrics -->
+<div class="flex items-center gap-12 pt-8 border-t border-zinc-100">
+<div class="flex flex-col">
+<span class="text-xs uppercase tracking-[0.2em] text-zinc-400 mb-1">点赞数</span>
+<div class="flex items-center gap-2 group cursor-pointer">
+<span class="material-symbols-outlined text-[#39c5bb]" data-icon="favorite" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="text-xl font-black text-zinc-900">1,284</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-xs uppercase tracking-[0.2em] text-zinc-400 mb-1">分享数</span>
+<div class="flex items-center gap-2 group cursor-pointer">
+<span class="material-symbols-outlined text-zinc-400 group-hover:text-zinc-900 transition-colors" data-icon="share">share</span>
+<span class="text-xl font-black text-zinc-900">456</span>
+</div>
+</div>
+<div class="flex flex-col ml-auto">
+<span class="text-xs uppercase tracking-[0.2em] text-zinc-400 mb-1">浏览量</span>
+<div class="flex items-center gap-2">
+<span class="text-xl font-black text-zinc-900">15.2K</span>
+</div>
+</div>
+</div>
+</article>
+<!-- Discussion Header -->
+<div class="mb-8 flex items-center justify-between">
+<h3 class="text-xl font-black tracking-tighter text-zinc-900 uppercase">讨论</h3>
+<div class="h-px flex-1 bg-zinc-100 mx-6"></div>
+<span class="text-sm font-bold text-tertiary-container">24 条评论</span>
+</div>
+<!-- Comment Section (Minimalist List) -->
+<div class="space-y-10">
+<div class="flex gap-4">
+<img alt="Avatar" class="w-10 h-10 rounded-full object-cover" data-alt="clean minimal profile picture of a person with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1dmKEAYBWveM0lxPMghLQ38X2NDGKf5BnmPHQNPA1AGm75cmRVG0Iko34mX5x1oiXIkj156Sl5RdclH8HRNAQiVqwflwgiSDY-_rGnKiYEfAJzpHBJWnvKTqT5GR5qZhjdGccmnnoH-PtC62mdRiKYCKTFZcGhxIK-CYRWuscYMZIkMLFrn0zmBrdvV1AhigJJV-g8l1mT2qWRIj4Tp48BlzET0nxZTmUH_x5qOf1nJ56RVt8a_8rhwoKv0JnOhNjVqrrPvelL3_b"/>
+<div class="flex-1">
+<div class="bg-surface-container-low rounded-2xl p-6">
+<div class="flex justify-between items-center mb-2">
+<span class="font-bold text-zinc-900">徐行</span>
+<span class="text-xs text-zinc-400">1小时前</span>
+</div>
+<p class="text-zinc-600 leading-relaxed">非常认同。这种“有尊严的缄默”正是现在社交媒体最缺失的东西。</p>
+</div>
+<div class="flex items-center gap-6 mt-3 px-2">
+<button class="text-xs font-bold text-zinc-400 hover:text-[#39c5bb] flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="thumb_up">thumb_up</span>
+                                    12
+                                </button>
+<button class="text-xs font-bold text-zinc-400 hover:text-[#39c5bb]">回复</button>
+</div>
+</div>
+</div>
+<div class="flex gap-4">
+<img alt="Avatar" class="w-10 h-10 rounded-full object-cover" data-alt="minimalist lifestyle portrait of a woman in a clean white space" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbw8LhWJXURgWLQdrW92Fq5kI9ZzI8jjYJ2dCjY32QPfJ0J8PPE2YNXcmMJKq0_1oCUl6SYA1oWtmLHXEsAcX6rKtLr-HQlssRY0Q4F4xyiiVzjDqimTcPgxIHSyd7Yse61w_SP2PF0f68QSvBcm52QZ1gsqWxNBpRzsi5CrPKtylS9ptURA52BXDbGWzw_UaxSd9enmxwiOsUvNzgDP3IgwIqXMyIpKR6puwXUrj_AtbGHLjNBRGRcdKQ1nc1FZqjNJoRxzD6BBgg"/>
+<div class="flex-1">
+<div class="bg-surface-container-low rounded-2xl p-6">
+<div class="flex justify-between items-center mb-2">
+<span class="font-bold text-zinc-900">白露</span>
+<span class="text-xs text-zinc-400">45分钟前</span>
+</div>
+<p class="text-zinc-600 leading-relaxed">配图绝了，光影的处理非常符合这段文字的意境。那种孤独感是有厚度的。</p>
+</div>
+<div class="flex items-center gap-6 mt-3 px-2">
+<button class="text-xs font-bold text-zinc-400 hover:text-[#39c5bb] flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="thumb_up">thumb_up</span>
+                                    8
+                                </button>
+<button class="text-xs font-bold text-zinc-400 hover:text-[#39c5bb]">回复</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Side - Editorial Context -->
+<aside class="hidden lg:flex flex-col w-[320px] sticky top-0 h-screen py-12 px-8">
+<div class="bg-surface-container-low rounded-xl p-6 mb-8">
+<h4 class="text-xs font-black tracking-[0.2em] text-zinc-400 uppercase mb-4">策展人语</h4>
+<p class="text-sm leading-relaxed text-zinc-600">
+                    本文选自《静默指南》，探讨数字时代下的个人空间边界。我们鼓励深度的思考而非即时的反馈。
+                </p>
+</div>
+<div class="space-y-6">
+<h4 class="text-xs font-black tracking-[0.2em] text-zinc-400 uppercase">相关推文</h4>
+<div class="group cursor-pointer">
+<p class="text-sm font-bold text-zinc-900 mb-1 group-hover:text-tertiary-container transition-colors">如何在这个嘈杂的世界保持冷静？</p>
+<p class="text-xs text-zinc-400">#思考 #极简主义</p>
+</div>
+<div class="group cursor-pointer">
+<p class="text-sm font-bold text-zinc-900 mb-1 group-hover:text-tertiary-container transition-colors">建筑中的“留白”美学研究</p>
+<p class="text-xs text-zinc-400">#美学 #设计</p>
+</div>
+</div>
+</aside>
+<!-- Floating Action Button (FAB) - Suppression Logic Applied: Hidden on Detail pages -->
+</div>
+<!-- BottomNavBar for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t-0 flex justify-around items-center py-4 px-6 z-50">
+<a class="text-[#39c5bb] flex flex-col items-center" href="#">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+</a>
+<a class="text-zinc-400 flex flex-col items-center" href="#">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</a>
+<a class="text-zinc-400 flex flex-col items-center" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</a>
+<a class="text-zinc-400 flex flex-col items-center" href="#">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+</a>
+</nav>
+</body></html>

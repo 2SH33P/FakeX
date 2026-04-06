@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "settings", isStatic: false }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-5xl mx-auto px-6 py-5 mobile-page-padding">
+            <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">Settings</p>
+            <h2 class="text-3xl font-black tracking-tighter">站点设置</h2>
+          </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-6 py-8 pb-24 md:pb-12 mobile-page-padding">
+          <section class="content-card p-8">
+            <%- include("partials/flash", { flash }) %>
+            <form action="/settings/save" class="space-y-6 mt-6" method="post">
+              <div class="grid md:grid-cols-2 gap-6">
+                <label class="form-field">
+                  <span>网站标题</span>
+                  <input name="name" type="text" value="<%= site.name %>" />
+                </label>
+                <label class="form-field">
+                  <span>网站简介</span>
+                  <input name="tagline" type="text" value="<%= site.tagline %>" />
+                </label>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-6">
+                <label class="form-field">
+                  <span>网站 Logo 外链</span>
+                  <input name="logoUrl" placeholder="https://example.com/logo.svg" type="url" value="<%= site.logoUrl || '' %>" />
+                </label>
+                <label class="form-field">
+                  <span>网站缩略图外链</span>
+                  <input name="thumbnailUrl" placeholder="https://example.com/thumbnail.png" type="url" value="<%= site.thumbnailUrl || '' %>" />
+                </label>
+              </div>
+
+              <label class="form-field">
+                <span>关于页标题</span>
+                <input name="aboutTitle" type="text" value="<%= site.aboutTitle %>" />
+              </label>
+
+              <label class="form-field">
+                <span>关于页 Markdown</span>
+                <textarea name="aboutMarkdown" rows="12"><%= site.aboutMarkdown %></textarea>
+              </label>
+
+              <section class="pt-2">
+                <h3 class="panel-title">字体配置</h3>
+                <p class="text-sm text-on-surface-variant mb-6">可直接引用外部 CSS 字体文件，也可按标题、正文、标签、系统界面四类分别指定字体地址与字体族名称；留空则保持当前默认字体。</p>
+
+                <div class="grid gap-6 mb-6">
+                  <label class="form-field">
+                    <span>字体 CSS 文件地址</span>
+                    <textarea name="fontCssUrls" placeholder="每行一个 CSS 地址，例如：https://fontsapi.zeoseven.com/256/main/result.css" rows="3"><%= (site.fonts?.importUrls || []).join('\n') %></textarea>
+                  </label>
+                  <label class="form-field">
+                    <span>附加字体 CSS 规则</span>
+                    <textarea name="fontCssRules" placeholder="例如：&#10;body {&#10;  font-family: &quot;Huiwen-mincho&quot;;&#10;  font-weight: normal;&#10;}" rows="7"><%= site.fonts?.customCss || '' %></textarea>
+                  </label>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                  <label class="form-field">
+                    <span>标题字体外链</span>
+                    <input name="headingUrl" placeholder="https://fonts.googleapis.com/..." type="url" value="<%= site.fonts?.headingUrl || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>标题字体名称</span>
+                    <input name="headingFamily" placeholder="Noto Sans SC" type="text" value="<%= site.fonts?.headingFamily || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>正文字体外链</span>
+                    <input name="bodyUrl" placeholder="https://fonts.googleapis.com/..." type="url" value="<%= site.fonts?.bodyUrl || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>正文字体名称</span>
+                    <input name="bodyFamily" placeholder="Noto Sans SC" type="text" value="<%= site.fonts?.bodyFamily || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>标签字体外链</span>
+                    <input name="labelUrl" placeholder="https://fonts.googleapis.com/..." type="url" value="<%= site.fonts?.labelUrl || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>标签字体名称</span>
+                    <input name="labelFamily" placeholder="Noto Sans SC" type="text" value="<%= site.fonts?.labelFamily || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>系统界面字体外链</span>
+                    <input name="uiUrl" placeholder="https://fonts.googleapis.com/..." type="url" value="<%= site.fonts?.uiUrl || '' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>系统界面字体名称</span>
+                    <input name="uiFamily" placeholder="Noto Sans SC" type="text" value="<%= site.fonts?.uiFamily || '' %>" />
+                  </label>
+                </div>
+              </section>
+
+              <button class="px-6 py-3 rounded-full bg-tertiary-container text-white font-bold" type="submit">保存站点设置</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

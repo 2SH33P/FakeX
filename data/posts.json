@@ -1,0 +1,74 @@
+{
+  "site": {
+    "name": "X.com",
+    "tagline": "114514.",
+    "logoUrl": "",
+    "thumbnailUrl": "",
+    "aboutTitle": "关于 Silent Curator",
+    "aboutMarkdown": "...",
+    "defaultComposerUserId": "deep_forest",
+    "fonts": {
+      "importUrls": [
+        "https://fontsapi.zeoseven.com/256/main/result.css"
+      ],
+      "customCss": "",
+      "headingUrl": "",
+      "headingFamily": "",
+      "bodyUrl": "",
+      "bodyFamily": "",
+      "labelUrl": "",
+      "labelFamily": "",
+      "uiUrl": "",
+      "uiFamily": ""
+    }
+  },
+  "deploy": {
+    "remoteUrl": "",
+    "branch": "main",
+    "token": "",
+    "lastGeneratedAt": "2026-04-06T07:18:35.046Z",
+    "lastPushedAt": null,
+    "lastPushStatus": "idle",
+    "lastPushMessage": "静态页面已生成，共 5 个文件。"
+  },
+  "users": [
+    {
+      "id": "deep_forest",
+      "name": "林深见鹿",
+      "handle": "deep_forest",
+      "bio": "在寂静里记录自己的表达。",
+      "avatar": "https://lh3.googleusercontent.com/aida-public/AB6AXuDm7nWdJqzK43bIWuHtWrXkAirtu9PGecDxNMrEFseFoxQxBdQhYaMeKF9bOm4FOTCs1toZWug8Rq9PYaAmKXYeBnAwAvUAZ58Jb3kSj5nfipyUtvvlCp7Uz6QE2-Aj0zkcVCYouDNh0szzlTL87ZRyqULL6uOZdsW-V11PjXKVj2w8Pt13jh_Wq66fSJlF5cs_OrAP2A-Gjz-FACg3Tn3PUxkXaA-HWcKI9yIIxMbvqoPLz3YufqlKzcfW4tDR2q94EnAb1sITrP2P",
+      "role": "",
+      "createdAt": "2026-04-06T03:35:50.231Z",
+      "updatedAt": "2026-04-06T03:35:50.231Z"
+    },
+    {
+      "id": "Real_Double_Sheep",
+      "name": "SHEEP-SHEEP",
+      "handle": "Real",
+      "bio": "本站第一位元老级别的用户。",
+      "avatar": "https://lh3.googleusercontent.com/aida-public/AB6AXuDm7nWdJqzK43bIWuHtWrXkAirtu9PGecDxNMrEFseFoxQxBdQhYaMeKF9bOm4FOTCs1toZWug8Rq9PYaAmKXYeBnAwAvUAZ58Jb3kSj5nfipyUtvvlCp7Uz6QE2-Aj0zkcVCYouDNh0szzlTL87ZRyqULL6uOZdsW-V11PjXKVj2w8Pt13jh_Wq66fSJlF5cs_OrAP2A-Gjz-FACg3Tn3PUxkXaA-HWcKI9yIIxMbvqoPLz3YufqlKzcfW4tDR2q94EnAb1sITrP2P",
+      "role": "",
+      "createdAt": "2026-04-06T06:23:08.003Z",
+      "updatedAt": "2026-04-06T07:07:53.240Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": "article-03c3a93a",
+      "type": "article",
+      "title": "",
+      "content": "这个才是正文。\n\n[![peNDNc9.jpg](https://s41.ax1x.com/2026/04/06/peNDNc9.jpg)](https://imgchr.com/i/peNDNc9)",
+      "excerpt": "？",
+      "authorId": "Real_Double_Sheep",
+      "likes": 0,
+      "shares": 0,
+      "views": 1000000000,
+      "isTrending": false,
+      "trendingLabel": "",
+      "publishedAt": "1949-12-01T06:31:00.000Z",
+      "updatedAt": "2026-04-06T06:39:08.628Z",
+      "comments": []
+    }
+  ]
+}

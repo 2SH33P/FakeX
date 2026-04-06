@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "manage", isStatic: false }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-6xl mx-auto px-6 py-5 mobile-page-padding flex items-center justify-between gap-4">
+            <div>
+              <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">Editor</p>
+              <h2 class="text-3xl font-black tracking-tighter">图形化编辑内容</h2>
+            </div>
+            <button class="px-6 py-3 rounded-full bg-tertiary-container text-white font-bold" form="editor-form" type="submit">保存内容</button>
+          </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto px-6 py-8 pb-24 md:pb-12 mobile-page-padding">
+          <div class="space-y-8">
+            <%- include("partials/flash", { flash }) %>
+
+            <div class="flex items-center justify-center">
+              <div class="bg-surface-container-low p-1.5 rounded-full flex gap-1">
+                <a class="px-8 py-2 rounded-full text-sm font-bold transition-all <%= mode === 'tweet' ? 'bg-surface-container-lowest text-on-surface' : 'text-on-surface-variant hover:bg-surface-container' %>" href="<%= links.editor(post?.id ? `id=${post.id}&type=tweet` : 'type=tweet') %>">短推文</a>
+                <a class="px-8 py-2 rounded-full text-sm font-bold transition-all <%= mode === 'article' ? 'bg-surface-container-lowest text-on-surface' : 'text-on-surface-variant hover:bg-surface-container' %>" href="<%= links.editor(post?.id ? `id=${post.id}&type=article` : 'type=article') %>">长文章</a>
+              </div>
+            </div>
+
+            <form action="/editor/save" class="space-y-8" id="editor-form" method="post">
+              <input name="id" type="hidden" value="<%= post.id %>" />
+              <input name="type" type="hidden" value="<%= mode %>" />
+
+              <section class="content-card p-8">
+                <h3 class="panel-title">基础信息</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <label class="form-field">
+                    <span>作者</span>
+                    <select name="authorId">
+                      <% users.forEach((user) => { %>
+                        <option value="<%= user.id %>" <%= post.authorId === user.id ? 'selected' : '' %>><%= user.name %> / <%= displayHandle(user.handle) %></option>
+                      <% }) %>
+                    </select>
+                  </label>
+                  <label class="form-field">
+                    <span>发布时间</span>
+                    <input name="publishedAt" type="datetime-local" value="<%= editorDateTime(post.publishedAt) %>" />
+                  </label>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mt-6">
+                  <label class="form-field">
+                    <span>点赞数</span>
+                    <input min="0" name="likes" type="number" value="<%= post.likes %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>分享数</span>
+                    <input min="0" name="shares" type="number" value="<%= post.shares %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>浏览量</span>
+                    <input min="0" name="views" type="number" value="<%= post.views %>" />
+                  </label>
+                </div>
+
+                <div class="grid md:grid-cols-[1fr_220px] gap-6 mt-6">
+                  <label class="form-field">
+                    <span>标题</span>
+                    <input name="title" placeholder="<%= mode === 'article' ? '输入长文章标题' : '短推文可留空' %>" type="text" value="<%= post.title || '' %>" />
+                  </label>
+                  <div class="space-y-4">
+                    <label class="inline-flex items-center gap-3 text-sm font-medium">
+                      <input class="rounded border-none bg-surface-container-low text-tertiary-container focus:ring-tertiary-container" name="isTrending" type="checkbox" <%= post.isTrending ? 'checked' : '' %> />
+                      标记为热门
+                    </label>
+                    <label class="form-field">
+                      <span>热门标签</span>
+                      <input name="trendingLabel" placeholder="#1 热门" type="text" value="<%= post.trendingLabel || '' %>" />
+                    </label>
+                  </div>
+                </div>
+
+                <label class="form-field mt-6">
+                  <span>摘要 / 列表简介</span>
+                  <textarea name="excerpt" placeholder="留空时会按正文自动截取简洁摘要，用于首页、搜索和用户页列表展示。" rows="3"><%= post.excerpt || '' %></textarea>
+                </label>
+              </section>
+
+              <section class="content-card p-8">
+                <h3 class="panel-title">正文内容</h3>
+                <p class="text-sm text-on-surface-variant mb-4">支持 Markdown。图片只能通过 Markdown 外链引用。长文章图片会一张一排，短推文图片会自动套用类 QQ 空间排版。</p>
+                <textarea class="editor-textarea" maxlength="<%= mode === 'tweet' ? 1200 : '' %>" name="content" rows="<%= mode === 'tweet' ? 14 : 22 %>"><%= post.content %></textarea>
+              </section>
+
+              <section class="content-card p-8">
+                <div class="flex items-center justify-between gap-4 mb-6">
+                  <h3 class="panel-title mb-0">评论管理</h3>
+                  <button class="px-5 py-3 rounded-full bg-[#1b1b1b] text-white text-sm font-bold" id="add-comment" type="button">添加评论</button>
+                </div>
+                <div class="space-y-6" id="comments-root">
+                  <% (post.comments || []).forEach((comment, commentIndex) => { %>
+                    <section class="comment-editor-block" data-comment-index="<%= commentIndex %>">
+                      <div class="comment-editor-header">
+                        <h4>评论 <%= commentIndex + 1 %></h4>
+                        <div class="flex gap-3">
+                          <button class="text-sm font-bold text-tertiary-container" data-action="add-reply" type="button">添加回复</button>
+                          <button class="text-sm font-bold text-zinc-400" data-action="remove-comment" type="button">删除</button>
+                        </div>
+                      </div>
+                      <div class="grid md:grid-cols-3 gap-4">
+                        <label class="form-field">
+                          <span>评论用户</span>
+                          <select name="comments[<%= commentIndex %>][userId]">
+                            <% users.forEach((user) => { %>
+                              <option value="<%= user.id %>" <%= comment.userId === user.id ? 'selected' : '' %>><%= user.name %></option>
+                            <% }) %>
+                          </select>
+                        </label>
+                        <label class="form-field">
+                          <span>发布时间</span>
+                          <input name="comments[<%= commentIndex %>][publishedAt]" type="datetime-local" value="<%= editorDateTime(comment.publishedAt) %>" />
+                        </label>
+                        <label class="form-field">
+                          <span>点赞数</span>
+                          <input min="0" name="comments[<%= commentIndex %>][likes]" type="number" value="<%= comment.likes %>" />
+                        </label>
+                      </div>
+                      <input name="comments[<%= commentIndex %>][id]" type="hidden" value="<%= comment.id %>" />
+                      <label class="form-field mt-4">
+                        <span>评论内容</span>
+                        <textarea name="comments[<%= commentIndex %>][content]" rows="4"><%= comment.content %></textarea>
+                      </label>
+                      <div class="space-y-4 mt-4 replies-root">
+                        <% (comment.replies || []).forEach((reply, replyIndex) => { %>
+                          <section class="reply-editor-block" data-reply-index="<%= replyIndex %>">
+                            <div class="comment-editor-header">
+                              <h5>二级回复 <%= replyIndex + 1 %></h5>
+                              <button class="text-sm font-bold text-zinc-400" data-action="remove-reply" type="button">删除</button>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-4">
+                              <label class="form-field">
+                                <span>回复用户</span>
+                                <select name="comments[<%= commentIndex %>][replies][<%= replyIndex %>][userId]">
+                                  <% users.forEach((user) => { %>
+                                    <option value="<%= user.id %>" <%= reply.userId === user.id ? 'selected' : '' %>><%= user.name %></option>
+                                  <% }) %>
+                                </select>
+                              </label>
+                              <label class="form-field">
+                                <span>发布时间</span>
+                                <input name="comments[<%= commentIndex %>][replies][<%= replyIndex %>][publishedAt]" type="datetime-local" value="<%= editorDateTime(reply.publishedAt) %>" />
+                              </label>
+                              <label class="form-field">
+                                <span>点赞数</span>
+                                <input min="0" name="comments[<%= commentIndex %>][replies][<%= replyIndex %>][likes]" type="number" value="<%= reply.likes %>" />
+                              </label>
+                            </div>
+                            <input name="comments[<%= commentIndex %>][replies][<%= replyIndex %>][id]" type="hidden" value="<%= reply.id %>" />
+                            <label class="form-field mt-4">
+                              <span>回复内容</span>
+                              <textarea name="comments[<%= commentIndex %>][replies][<%= replyIndex %>][content]" rows="3"><%= reply.content %></textarea>
+                            </label>
+                          </section>
+                        <% }) %>
+                      </div>
+                    </section>
+                  <% }) %>
+                </div>
+              </section>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script id="users-json" type="application/json"><%- JSON.stringify(users.map((user) => ({ id: user.id, name: user.name }))) %></script>
+    <script>
+      const users = JSON.parse(document.getElementById("users-json").textContent);
+      const commentsRoot = document.getElementById("comments-root");
+      const addCommentButton = document.getElementById("add-comment");
+
+      function userOptions(selectedId = "") {
+        return users
+          .map((user) => `<option value="${user.id}" ${selectedId === user.id ? "selected" : ""}>${user.name}</option>`)
+          .join("");
+      }
+
+      function currentDateTimeValue() {
+        const now = new Date();
+        const pad = (value) => String(value).padStart(2, "0");
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
+
+      function rebuildIndexes() {
+        [...commentsRoot.querySelectorAll(".comment-editor-block")].forEach((block, commentIndex) => {
+          block.dataset.commentIndex = commentIndex;
+          block.querySelector("h4").textContent = `评论 ${commentIndex + 1}`;
+          [...block.querySelectorAll("[name]")].forEach((field) => {
+            field.name = field.name
+              .replace(/comments\[\d+]/, `comments[${commentIndex}]`)
+              .replace(/replies]\[\d+]/g, (match, offset, source) => {
+                const replyBlock = field.closest(".reply-editor-block");
+                const replyIndex = [...replyBlock.parentElement.querySelectorAll(".reply-editor-block")].indexOf(replyBlock);
+                return `replies][${replyIndex}]`;
+              });
+          });
+          [...block.querySelectorAll(".reply-editor-block")].forEach((replyBlock, replyIndex) => {
+            replyBlock.dataset.replyIndex = replyIndex;
+            replyBlock.querySelector("h5").textContent = `二级回复 ${replyIndex + 1}`;
+          });
+        });
+      }
+
+      function buildReply(commentIndex) {
+        const wrapper = document.createElement("section");
+        wrapper.className = "reply-editor-block";
+        wrapper.innerHTML = `
+          <div class="comment-editor-header">
+            <h5>二级回复</h5>
+            <button class="text-sm font-bold text-zinc-400" data-action="remove-reply" type="button">删除</button>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <label class="form-field">
+              <span>回复用户</span>
+              <select name="comments[${commentIndex}][replies][0][userId]">${userOptions()}</select>
+            </label>
+            <label class="form-field">
+              <span>发布时间</span>
+              <input name="comments[${commentIndex}][replies][0][publishedAt]" type="datetime-local" value="${currentDateTimeValue()}" />
+            </label>
+            <label class="form-field">
+              <span>点赞数</span>
+              <input min="0" name="comments[${commentIndex}][replies][0][likes]" type="number" value="0" />
+            </label>
+          </div>
+          <input name="comments[${commentIndex}][replies][0][id]" type="hidden" value="" />
+          <label class="form-field mt-4">
+            <span>回复内容</span>
+            <textarea name="comments[${commentIndex}][replies][0][content]" rows="3"></textarea>
+          </label>
+        `;
+        return wrapper;
+      }
+
+      function buildComment() {
+        const commentIndex = commentsRoot.querySelectorAll(".comment-editor-block").length;
+        const wrapper = document.createElement("section");
+        wrapper.className = "comment-editor-block";
+        wrapper.innerHTML = `
+          <div class="comment-editor-header">
+            <h4>评论</h4>
+            <div class="flex gap-3">
+              <button class="text-sm font-bold text-tertiary-container" data-action="add-reply" type="button">添加回复</button>
+              <button class="text-sm font-bold text-zinc-400" data-action="remove-comment" type="button">删除</button>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <label class="form-field">
+              <span>评论用户</span>
+              <select name="comments[${commentIndex}][userId]">${userOptions()}</select>
+            </label>
+            <label class="form-field">
+              <span>发布时间</span>
+              <input name="comments[${commentIndex}][publishedAt]" type="datetime-local" value="${currentDateTimeValue()}" />
+            </label>
+            <label class="form-field">
+              <span>点赞数</span>
+              <input min="0" name="comments[${commentIndex}][likes]" type="number" value="0" />
+            </label>
+          </div>
+          <input name="comments[${commentIndex}][id]" type="hidden" value="" />
+          <label class="form-field mt-4">
+            <span>评论内容</span>
+            <textarea name="comments[${commentIndex}][content]" rows="4"></textarea>
+          </label>
+          <div class="space-y-4 mt-4 replies-root"></div>
+        `;
+        return wrapper;
+      }
+
+      addCommentButton.addEventListener("click", () => {
+        commentsRoot.appendChild(buildComment());
+        rebuildIndexes();
+      });
+
+      commentsRoot.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) {
+          return;
+        }
+
+        const action = button.dataset.action;
+        if (action === "remove-comment") {
+          button.closest(".comment-editor-block").remove();
+          rebuildIndexes();
+          return;
+        }
+
+        if (action === "add-reply") {
+          const commentBlock = button.closest(".comment-editor-block");
+          const repliesRoot = commentBlock.querySelector(".replies-root");
+          if (repliesRoot.querySelectorAll(".reply-editor-block").length >= 20) {
+            return;
+          }
+          repliesRoot.appendChild(buildReply([...commentsRoot.querySelectorAll(".comment-editor-block")].indexOf(commentBlock)));
+          rebuildIndexes();
+          return;
+        }
+
+        if (action === "remove-reply") {
+          button.closest(".reply-editor-block").remove();
+          rebuildIndexes();
+        }
+      });
+
+      rebuildIndexes();
+    </script>
+  </body>
+</html>

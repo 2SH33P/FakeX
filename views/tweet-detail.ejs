@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell detail-shell">
+      <%- include("partials/sidebar", { site, links, active: "home", isStatic }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-6xl mx-auto px-6 py-5 mobile-page-padding flex items-center justify-between gap-4">
+            <a class="inline-flex items-center gap-2 text-sm text-on-surface-variant" href="<%= links.home() %>">
+              <span class="material-symbols-outlined text-base">arrow_back</span>
+              返回首页
+            </a>
+            <% if (!isStatic) { %>
+              <a class="px-5 py-3 rounded-full bg-tertiary-container text-white text-sm font-bold" href="<%= links.editor(`id=${post.id}&type=tweet`) %>">编辑推文</a>
+            <% } %>
+          </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto px-6 py-10 grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 mobile-page-padding">
+          <section class="space-y-8 pb-24 md:pb-12">
+            <article class="content-card p-8 md:p-10">
+              <div class="flex items-center justify-between gap-4 mb-8">
+                <div class="flex items-center gap-4">
+                  <a class="w-14 h-14 rounded-full overflow-hidden" href="<%= links.user(post.authorId) %>">
+                    <img alt="<%= post.authorName %>" class="w-full h-full object-cover" src="<%= post.authorAvatar %>" />
+                  </a>
+                  <div>
+                    <p class="text-xl font-black user-name"><a href="<%= links.user(post.authorId) %>"><%= post.authorName %></a></p>
+                    <p class="text-sm text-on-surface-variant"><%= post.authorHandle %> · <%= relativeTime(post.publishedAt) %></p>
+                  </div>
+                </div>
+                <% if (post.isTrending) { %>
+                  <span class="metric-chip metric-chip-accent"><%= post.trendingLabel || '热门' %></span>
+                <% } %>
+              </div>
+
+              <div class="markdown-body tweet-markdown text-xl leading-relaxed"><%- post.renderedTweetText %></div>
+
+              <% if (post.images.length) { %>
+                <div class="tweet-media-grid tweet-media-grid-<%= Math.min(post.images.length, 9) %> mt-8">
+                  <% post.images.slice(0, 9).forEach((image) => { %>
+                    <a class="tweet-media-item" href="<%= image.url %>" target="_blank" rel="noreferrer noopener">
+                      <img alt="<%= image.alt %>" data-previewable-image="true" src="<%= image.url %>" />
+                    </a>
+                  <% }) %>
+                </div>
+              <% } %>
+
+              <div class="flex items-center gap-8 flex-wrap mt-10 pt-8 border-t border-outline-variant/10">
+                <div class="metric-block">
+                  <span class="metric-label">点赞数</span>
+                  <span class="metric-value"><span class="material-symbols-outlined">favorite</span><%= post.likes.toLocaleString("zh-CN") %></span>
+                </div>
+                <div class="metric-block">
+                  <span class="metric-label">分享数</span>
+                  <span class="metric-value"><span class="material-symbols-outlined">share</span><%= post.shares.toLocaleString("zh-CN") %></span>
+                </div>
+                <div class="metric-block">
+                  <span class="metric-label">浏览量</span>
+                  <span class="metric-value"><span class="material-symbols-outlined">visibility</span><%= post.views.toLocaleString("zh-CN") %></span>
+                </div>
+              </div>
+            </article>
+
+            <section class="space-y-5">
+              <div class="flex items-center justify-between gap-4">
+                <h3 class="panel-title mb-0">评论</h3>
+                <span class="text-sm font-bold text-tertiary-container"><%= post.comments.length %> 条</span>
+              </div>
+              <% if (!post.comments.length) { %>
+                <div class="content-card p-6 text-on-surface-variant">当前还没有评论。</div>
+              <% } %>
+              <% post.comments.forEach((comment) => { %>
+                <article class="content-card p-6">
+                  <div class="flex gap-4">
+                    <a href="<%= links.user(comment.userId) %>">
+                      <img alt="<%= comment.authorName %>" class="w-10 h-10 rounded-full object-cover" src="<%= comment.authorAvatar %>" />
+                    </a>
+                    <div class="flex-1">
+                      <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <a class="font-black text-sm user-name" href="<%= links.user(comment.userId) %>"><%= comment.authorName %></a>
+                        <span class="text-xs text-on-surface-variant"><%= comment.authorHandle %> · <%= relativeTime(comment.publishedAt) %></span>
+                      </div>
+                      <div class="markdown-body text-sm"><%- comment.renderedContent %></div>
+                      <div class="text-xs text-on-surface-variant mt-3">点赞 <%= comment.likes %></div>
+
+                      <% if (comment.replies.length) { %>
+                        <div class="mt-5 space-y-4">
+                          <% comment.replies.forEach((reply) => { %>
+                            <div class="bg-surface-container-low rounded-2xl p-4 flex gap-3">
+                              <a href="<%= links.user(reply.userId) %>">
+                                <img alt="<%= reply.authorName %>" class="w-8 h-8 rounded-full object-cover" src="<%= reply.authorAvatar %>" />
+                              </a>
+                              <div class="flex-1">
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                  <a class="font-black text-sm user-name" href="<%= links.user(reply.userId) %>"><%= reply.authorName %></a>
+                                  <span class="text-xs text-on-surface-variant"><%= reply.authorHandle %> · <%= relativeTime(reply.publishedAt) %></span>
+                                </div>
+                                <div class="markdown-body text-sm"><%- reply.renderedContent %></div>
+                              </div>
+                            </div>
+                          <% }) %>
+                        </div>
+                      <% } %>
+                    </div>
+                  </div>
+                </article>
+              <% }) %>
+            </section>
+          </section>
+
+          <aside class="hidden lg:block space-y-8">
+            <section class="content-card p-6">
+              <h3 class="panel-title">作者</h3>
+              <div class="flex gap-4 items-start">
+                <a href="<%= links.user(post.authorId) %>">
+                  <img alt="<%= post.authorName %>" class="w-14 h-14 rounded-full object-cover" src="<%= post.authorAvatar %>" />
+                </a>
+                <div>
+                  <p class="font-black text-lg mb-1 user-name"><a href="<%= links.user(post.authorId) %>"><%= post.authorName %></a></p>
+                  <p class="text-sm text-on-surface-variant mb-3"><%= post.authorHandle %></p>
+                  <p class="text-sm text-on-surface-variant leading-relaxed"><%= post.authorBio %></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="content-card p-6">
+              <h3 class="panel-title">相关推文</h3>
+              <div class="space-y-5">
+                <% relatedTweets.forEach((item) => { %>
+                  <a class="block group" href="<%= links.tweet(item.id) %>">
+                    <p class="font-bold text-sm leading-relaxed group-hover:text-tertiary-container transition-colors"><%= item.authorName %></p>
+                    <p class="text-sm text-on-surface-variant line-clamp-3 mt-2"><%= item.previewExcerpt %></p>
+                  </a>
+                <% }) %>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <%- include("partials/mobile-nav", { links, active: "home", isStatic }) %>
+  </body>
+</html>

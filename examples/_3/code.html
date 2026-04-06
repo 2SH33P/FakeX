@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Silent Curator | 首页</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f3f3f4",
+                    "surface-variant": "#e2e2e2",
+                    "surface-container-high": "#e8e8e8",
+                    "on-primary-fixed-variant": "#474747",
+                    "surface-bright": "#f9f9f9",
+                    "surface-container-highest": "#e2e2e2",
+                    "surface-tint": "#5e5e5e",
+                    "primary-container": "#b2b2b2",
+                    "surface": "#f9f9f9",
+                    "primary-fixed": "#e2e2e2",
+                    "primary-fixed-dim": "#c6c6c6",
+                    "outline-variant": "#bbc9c7",
+                    "on-background": "#1a1c1c",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#75f7ec",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#00504b",
+                    "inverse-primary": "#c6c6c6",
+                    "error": "#ba1a1a",
+                    "on-primary-container": "#444444",
+                    "tertiary": "#006a64",
+                    "on-tertiary-container": "#004d49",
+                    "tertiary-container": "#39c5bb",
+                    "on-secondary-container": "#00716a",
+                    "on-primary-fixed": "#1b1b1b",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#55dad0",
+                    "on-error": "#ffffff",
+                    "on-surface-variant": "#3c4948",
+                    "secondary-container": "#75f7ec",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#55dad0",
+                    "inverse-on-surface": "#f0f1f1",
+                    "outline": "#6c7a78",
+                    "surface-container": "#eeeeee",
+                    "inverse-surface": "#2f3131",
+                    "on-primary": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary": "#5e5e5e",
+                    "on-surface": "#1a1c1c",
+                    "on-secondary-fixed": "#00201e",
+                    "tertiary-fixed": "#75f7ec",
+                    "on-tertiary-fixed-variant": "#00504b",
+                    "secondary": "#006a64",
+                    "on-tertiary-fixed": "#00201e",
+                    "background": "#f9f9f9",
+                    "surface-dim": "#dadada"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter", "Source Han Sans SC", "sans-serif"],
+                    "body": ["Inter", "Source Han Sans SC", "sans-serif"],
+                    "label": ["Inter", "Source Han Sans SC", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #f9f9f9;
+            color: #1a1c1c;
+            font-family: 'Inter', sans-serif;
+        }
+        .editorial-shadow {
+            box-shadow: 0 40px 40px -15px rgba(0,0,0,0.04);
+        }
+        .glass-composer {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<div class="flex min-h-screen">
+<!-- SideNavBar (EDITORIAL MINIMALIST) -->
+<aside class="h-screen sticky top-0 hidden md:flex flex-col py-12 px-8 max-w-[280px] w-full bg-[#f9f9f9] dark:bg-zinc-950 bg-opacity-80 backdrop-blur-xl">
+<div class="mb-12">
+<h1 class="text-2xl font-black tracking-tighter text-zinc-900 dark:text-zinc-50">Silent Curator</h1>
+<p class="font-inter tracking-tight headline-sm font-bold opacity-50 text-xs mt-1">Minimalist Thought Gallery</p>
+</div>
+<nav class="flex-1 space-y-6">
+<!-- Active Navigation: 首页 -->
+<a class="flex items-center gap-4 text-zinc-900 dark:text-zinc-50 border-l-4 border-[#39c5bb] pl-4 transition-all duration-300 font-bold" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-inter tracking-tight headline-sm">首页</span>
+</a>
+<a class="flex items-center gap-4 text-zinc-400 dark:text-zinc-600 pl-5 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+<span class="font-inter tracking-tight headline-sm">关于</span>
+</a>
+</nav>
+<div class="mt-auto space-y-4">
+<button class="w-full py-4 px-6 bg-on-primary-fixed text-on-primary rounded-full font-bold transition-transform scale-95 active:scale-90 flex items-center justify-center gap-2">
+                    发送短推文
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 max-w-3xl mx-auto min-h-screen pb-24 md:pb-12">
+<!-- TopNavBar Mobile Only -->
+<div class="md:hidden sticky top-0 z-50 bg-[#f9f9f9]/80 backdrop-blur-md px-6 py-4 flex justify-between items-center">
+<h1 class="text-xl font-black text-zinc-900 tracking-tighter">Silent Curator</h1>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary-container" data-icon="search">search</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="Close-up portrait of a creative professional with a minimalist background and soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtYBrFmH39IRb-zoWiMfYj1Qw5EIRI9nmIRraN1ulwpH7j4qbMSQNW0S0t0fkh7v4a4F3KitvOUzHqqiFuRUKqot_F_gm6cYOdopA-ICWx1hOmkOAdz72NPPV2-ydldKxXHKs5vXKkMLUZOV_H9ZAXSi_a4fvGNofzKK_eyiYKsaSG47SHHy1sUT4SWvBBvlnumoZrHtTlLgzFqsbpbvGdobhy91rd60ciirhCqk3PuNpTs_Bi7NYTLYSn8HxK3Pv-Kkci_Lk0Ans_"/>
+</div>
+</div>
+</div>
+<!-- Post Composer Section -->
+<section class="mt-8 px-6 mb-12">
+<div class="glass-composer rounded-xl p-6 border border-outline-variant/15">
+<div class="flex gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container overflow-hidden flex-shrink-0">
+<img alt="Avatar" data-alt="Professional profile headshot with minimalist aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOvBuAgIk7a3Yk1qzgYZj4H-UUzNl8YQhVRG5I8RoKOt-kA04-mGuAfwxyeETEAl6oPiHNebXeHw-6ZQlEu8LsEdo6FXGB0vYeY6BVM0FcmkeLP2IswhkH9dRFRUHSh_OWm8ijjZen0NxcFlDa42jtsjMaFskcox1n0KUEflySpfjvF05HDFn-l_L_VNYCJ1CN2DvXyAFAcZFO7JK1U5QWJXSK32snRx9hUGOZuSBPnKcO9XkR_w9375MZKdDz3fDyaDRRpMb3YS4Y"/>
+</div>
+<div class="flex-1">
+<textarea class="w-full bg-transparent border-none focus:ring-0 text-lg resize-none placeholder:text-zinc-300 min-h-[100px] font-body" placeholder="分享你的思绪..." rows="3"></textarea>
+<div class="flex justify-between items-center mt-4 pt-4 border-t border-outline-variant/5">
+<div class="flex gap-4 text-tertiary-container">
+<span class="material-symbols-outlined cursor-pointer" data-icon="image">image</span>
+<span class="material-symbols-outlined cursor-pointer" data-icon="palette">palette</span>
+<span class="material-symbols-outlined cursor-pointer" data-icon="event">event</span>
+</div>
+<div class="flex gap-3">
+<button class="px-6 py-2 rounded-full text-sm font-medium hover:bg-zinc-100 transition-colors">草稿箱</button>
+<button class="px-6 py-2 bg-on-primary-fixed text-on-primary rounded-full text-sm font-bold hover:opacity-90 transition-opacity">发送短推文</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Hero Action: Write Article -->
+<div class="mt-6">
+<button class="w-full py-6 rounded-xl bg-gradient-to-r from-secondary to-tertiary-container text-white font-bold text-lg tracking-widest flex items-center justify-center gap-3 transition-transform active:scale-[0.98] editorial-shadow">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+                        发送长文章
+                    </button>
+</div>
+</section>
+<!-- Content Feed -->
+<div class="px-6 space-y-12">
+<!-- Long Post / Editorial Article -->
+<article class="group relative bg-surface-container-lowest rounded-xl p-8 editorial-shadow border border-outline-variant/5">
+<div class="flex items-center gap-3 mb-6">
+<span class="text-[10px] tracking-[0.2em] font-black uppercase text-tertiary-container py-1 px-2 bg-tertiary-container/10 rounded">精选长文</span>
+<span class="text-xs text-on-surface-variant font-medium">15 分钟前</span>
+</div>
+<h2 class="text-3xl font-black tracking-tight mb-4 leading-tight group-hover:text-tertiary-container transition-colors">数字极简主义与宁静的艺术</h2>
+<p class="text-on-surface-variant leading-relaxed mb-8 text-lg font-body">在信息爆炸的时代，沉默不仅仅是缺失，而是一种有意识的重构。我们如何在这片喧嚣中找到属于自己的策展空间？...</p>
+<div class="aspect-[16/9] w-full rounded-lg overflow-hidden mb-8 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Minimalist interior with a single designer chair near a window with soft morning shadows and a plant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALDJvCs_mLxg_1wU-JZVLaCjbBEGRH6tfivQMGNntL0e94KorewYBWkc1DO6E-GO7E_TnqDlPyln2P60AuUJHEgUGl4_6BykS6qJyJtPo3kOrEey5fByUG38wJUGdM3q_FqI4Y3MXfTWCYlF5rvqld5c50ItP3tM3xgydofoAlMkp6ZN_JkWCNHvMMr9kzCR0AE-z9RqUquzqUDhc3R_EobcKkENhvrYOyv-b2gPJHJksr3_OPvw1h45mzPVlbT06WNrAlR9u5VWq5"/>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 text-xs font-bold tracking-widest text-on-surface-variant hover:text-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="favorite">favorite</span>
+                                1.2k 点赞数
+                            </button>
+<button class="flex items-center gap-2 text-xs font-bold tracking-widest text-on-surface-variant hover:text-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="share">share</span>
+                                450 分享数
+                            </button>
+</div>
+<button class="text-sm font-black border-b-2 border-on-surface">阅读全文</button>
+</div>
+</article>
+<!-- Short Post 1 -->
+<article class="bg-surface-container-low rounded-xl p-6 transition-all hover:bg-surface-container border border-outline-variant/5">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex-shrink-0 overflow-hidden">
+<img alt="Author" data-alt="Close up portrait of a young designer with glasses in a minimalist workspace" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-eJCCq8E7s5c3v97nlUa2zNsWIW3q19szEZf1-EaNwD9i40uPuqI-PfFbnAGh7Lv6hS4RO7iIS5Rn2DLTqWqWVkXtu141bj9OumdciIGtpvSQt_tEtMe8UQ9zKpp3oHfsbO9DXKkNiLYU1pDz0-dWS3IXsfEPYMCLbprrgJWtPq6suxQoBeHvN8BUxy3YGeABLhBJfpd1cDcZVCxRWXZpVEI4Vt4_RD20NJWHOMJTkQySW9FNGCYVQw28nOKJgtHvs1QXOmQ_a5IM"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-black text-sm">林木</span>
+<span class="text-xs text-on-surface-variant">@linmu · 2小时前</span>
+</div>
+<p class="text-on-surface leading-relaxed text-base">好的设计不是加入更多，而是直到无法再删减。今天的灵感来自大自然的留白。</p>
+<div class="flex items-center gap-8 mt-6">
+<button class="flex items-center gap-2 text-[10px] tracking-widest font-bold text-on-surface-variant hover:text-red-500 transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="favorite">favorite</span>
+                                    84 点赞数
+                                </button>
+<button class="flex items-center gap-2 text-[10px] tracking-widest font-bold text-on-surface-variant hover:text-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="reply">reply</span>
+                                    12
+                                </button>
+<button class="flex items-center gap-2 text-[10px] tracking-widest font-bold text-on-surface-variant hover:text-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="share">share</span>
+                                    分享数
+                                </button>
+</div>
+</div>
+</div>
+</article>
+<!-- Short Post 2 (Asymmetric Image Layout) -->
+<article class="flex flex-col md:flex-row gap-8 items-start">
+<div class="w-full md:w-1/3 aspect-square rounded-xl overflow-hidden bg-surface-container order-2 md:order-1">
+<img class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" data-alt="Architectural detail of a brutalist concrete building with sharp geometric shadows and clear blue sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOkJFAGDDd1VjReb3AiYxPLCjwfFrf2GTRWGB5F9zAQI45HYF6f2MTYyWYS-0THU0R3bcs1F9Bmk5ZyoR3wNnLYZSmsv5vLF_yWxhqMOuA4cw-UaJkUA34-dV-49ePSR-5NIU17FZuR2w1rXZE91cnp6LSsr4vvtQlmUU2dXxjGyVWhxJmOSa7ymevSAllErW00jVpGxVyui4hh_bGRitcAeMzgxRzWqajXiBgyuLNZD3TcttbIYBPQQk5aChWeAAe89fNY-CCNWLd"/>
+</div>
+<div class="flex-1 order-1 md:order-2">
+<div class="flex items-center gap-2 mb-2">
+<span class="font-black text-sm">建筑诗学</span>
+<span class="text-xs text-on-surface-variant">@arch_poetry · 5小时前</span>
+</div>
+<p class="text-xl font-light italic leading-snug mb-6 text-on-surface">“空间是建筑的呼吸，而光是它的灵魂。”</p>
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 text-[10px] font-bold tracking-widest text-on-surface-variant">
+<span class="material-symbols-outlined text-lg" data-icon="favorite">favorite</span>
+                                231 点赞数
+                            </button>
+<button class="flex items-center gap-2 text-[10px] font-bold tracking-widest text-on-surface-variant">
+<span class="material-symbols-outlined text-lg" data-icon="share">share</span>
+                                28 分享数
+                            </button>
+</div>
+</div>
+</article>
+</div>
+</main>
+<!-- Right Side Widgets (Hidden on mobile) -->
+<aside class="hidden lg:block w-[320px] p-12 space-y-12 h-screen sticky top-0 overflow-y-auto">
+<div class="relative group">
+<input class="w-full bg-surface-container-low border-none rounded-full py-4 px-12 text-sm focus:ring-2 focus:ring-tertiary-container/20 transition-all" placeholder="搜索策展内容..." type="text"/>
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-tertiary-container transition-colors" data-icon="search">search</span>
+</div>
+<div>
+<h3 class="font-black text-xs tracking-[0.25em] uppercase text-zinc-400 mb-6">热门策展</h3>
+<div class="space-y-6">
+<div class="group cursor-pointer">
+<span class="text-xs text-tertiary-container font-bold">#1 热门</span>
+<p class="font-bold text-sm group-hover:underline">有机野兽派建筑</p>
+<p class="text-xs text-on-surface-variant mt-1">2.4k 篇内容</p>
+</div>
+<div class="group cursor-pointer">
+<span class="text-xs text-zinc-400 font-bold">#2 设计</span>
+<p class="font-bold text-sm group-hover:underline">简而言之的哲学</p>
+<p class="text-xs text-on-surface-variant mt-1">1.8k 篇内容</p>
+</div>
+<div class="group cursor-pointer">
+<span class="text-xs text-zinc-400 font-bold">#3 摄影</span>
+<p class="font-bold text-sm group-hover:underline">光影的建筑学</p>
+<p class="text-xs text-on-surface-variant mt-1">952 篇内容</p>
+</div>
+</div>
+</div>
+<div class="p-6 bg-surface-container-lowest rounded-xl border border-outline-variant/10 editorial-shadow">
+<h3 class="font-black text-sm mb-2">加入 Silent Curator</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed mb-4">开启你的思想策展之旅，沉浸于纯粹的创作空间。</p>
+<button class="w-full py-3 bg-tertiary-container text-white rounded-full font-bold text-xs">立即加入</button>
+</div>
+</aside>
+<!-- Mobile Navigation Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-[#f9f9f9] border-t border-outline-variant/10 px-8 py-4 flex justify-between items-center z-50">
+<a class="text-[#39c5bb]" href="#">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+</a>
+<a class="text-zinc-400" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+</a>
+<div class="absolute -top-6 left-1/2 -translate-x-1/2">
+<button class="w-14 h-14 bg-on-primary-fixed text-on-primary rounded-full shadow-lg flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</div>
+<a class="text-zinc-400" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</a>
+<a class="text-zinc-400" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</a>
+</nav>
+</div>
+</body></html>

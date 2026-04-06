@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+  
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="114514." name="description" />
+  <meta content="#39c5bb" name="theme-color" />
+  <meta content="X.com | 关于" property="og:title" />
+  <meta content="114514." property="og:description" />
+  <meta content="website" property="og:type" />
+  <meta content="X.com | 关于" name="twitter:title" />
+  <meta content="114514." name="twitter:description" />
+  <title>X.com | 关于</title>
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fontsapi.zeoseven.com/256/main/result.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  
+  
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    (() => {
+      const key = "silent-curator-theme-mode";
+      const saved = localStorage.getItem(key);
+      const hour = new Date().getHours();
+      const autoDark = hour >= 19 || hour < 7;
+      const mode = saved || "auto";
+      const shouldDark = mode === "dark" || (mode === "auto" && autoDark);
+      document.documentElement.dataset.themeMode = mode;
+      document.documentElement.classList.toggle("dark-mode", shouldDark);
+      window.__setSilentCuratorTheme = (nextMode) => {
+        localStorage.setItem(key, nextMode);
+        const nextDark = nextMode === "dark" || (nextMode === "auto" && (new Date().getHours() >= 19 || new Date().getHours() < 7));
+        document.documentElement.dataset.themeMode = nextMode;
+        document.documentElement.classList.toggle("dark-mode", nextDark);
+        window.dispatchEvent(new CustomEvent("silent-curator-theme-change", { detail: { mode: nextMode, dark: nextDark } }));
+      };
+    })();
+  </script>
+  <script>
+    (() => {
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const ZOOM_STEP = 0.25;
+      const MIN_SCALE = 1;
+      const MAX_SCALE = 4;
+      const getFileName = (source) => {
+        try {
+          const pathname = new URL(source, window.location.href).pathname;
+          return decodeURIComponent(pathname.split("/").filter(Boolean).pop() || "image");
+        } catch {
+          return "image";
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const previewableImages = [...document.querySelectorAll('img[data-previewable-image="true"]')];
+        if (!previewableImages.length) {
+          return;
+        }
+
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          `
+            <div class="image-viewer" data-image-viewer hidden aria-hidden="true">
+              <button class="image-viewer__backdrop" type="button" data-image-viewer-close aria-label="关闭图片预览"></button>
+              <div class="image-viewer__dialog" role="dialog" aria-modal="true" aria-label="图片预览" tabindex="-1">
+                <div class="image-viewer__meta">
+                  <p class="image-viewer__title">图片预览</p>
+                  <p class="image-viewer__caption"></p>
+                </div>
+                <button class="image-viewer__close" type="button" data-image-viewer-close aria-label="关闭图片预览">
+                  <span class="material-symbols-outlined">close</span>
+                </button>
+                <div class="image-viewer__viewport" data-image-viewer-viewport>
+                  <img class="image-viewer__image" data-image-viewer-image alt="" draggable="false" />
+                </div>
+                <div class="image-viewer__tray">
+                  <div class="image-viewer__actions">
+                    <button class="image-viewer__button" type="button" data-image-viewer-action="zoom-out" aria-label="缩小图片">
+                      <span class="material-symbols-outlined">remove</span>
+                    </button>
+                    <span class="image-viewer__zoom" data-image-viewer-zoom>100%</span>
+                    <button class="image-viewer__button" type="button" data-image-viewer-action="zoom-in" aria-label="放大图片">
+                      <span class="material-symbols-outlined">add</span>
+                    </button>
+                    <button class="image-viewer__button" type="button" data-image-viewer-action="reset" aria-label="重置缩放">
+                      <span class="material-symbols-outlined">restart_alt</span>
+                    </button>
+                    <a class="image-viewer__button" data-image-viewer-download href="#" download target="_blank" rel="noreferrer noopener" aria-label="下载图片">
+                      <span class="material-symbols-outlined">download</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+        );
+
+        const viewer = document.querySelector("[data-image-viewer]");
+        const viewerDialog = viewer.querySelector(".image-viewer__dialog");
+        const viewerImage = viewer.querySelector("[data-image-viewer-image]");
+        const viewerCaption = viewer.querySelector(".image-viewer__caption");
+        const viewerZoom = viewer.querySelector("[data-image-viewer-zoom]");
+        const viewerViewport = viewer.querySelector("[data-image-viewer-viewport]");
+        const zoomOutButton = viewer.querySelector('[data-image-viewer-action="zoom-out"]');
+        const zoomInButton = viewer.querySelector('[data-image-viewer-action="zoom-in"]');
+        const resetButton = viewer.querySelector('[data-image-viewer-action="reset"]');
+        const downloadButton = viewer.querySelector("[data-image-viewer-download]");
+        const closeButtons = [...viewer.querySelectorAll("[data-image-viewer-close]")];
+        let activeTrigger = null;
+        let scale = 1;
+        let translateX = 0;
+        let translateY = 0;
+        let pointerId = null;
+        let pointerStartX = 0;
+        let pointerStartY = 0;
+        let translateStartX = 0;
+        let translateStartY = 0;
+
+        const applyTransform = () => {
+          viewerImage.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
+          viewerZoom.textContent = `${Math.round(scale * 100)}%`;
+          zoomOutButton.disabled = scale <= MIN_SCALE;
+          zoomInButton.disabled = scale >= MAX_SCALE;
+          resetButton.disabled = scale === MIN_SCALE && translateX === 0 && translateY === 0;
+          viewerViewport.classList.toggle("is-draggable", scale > MIN_SCALE);
+        };
+
+        const resetTransform = () => {
+          scale = MIN_SCALE;
+          translateX = 0;
+          translateY = 0;
+          applyTransform();
+        };
+
+        const updateScale = (nextScale) => {
+          scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+          if (scale === MIN_SCALE) {
+            translateX = 0;
+            translateY = 0;
+          }
+          applyTransform();
+        };
+
+        const finishDrag = () => {
+          if (pointerId !== null && viewerViewport.hasPointerCapture(pointerId)) {
+            viewerViewport.releasePointerCapture(pointerId);
+          }
+          pointerId = null;
+          viewerViewport.classList.remove("is-dragging");
+        };
+
+        const closeViewer = () => {
+          if (viewer.hidden) {
+            return;
+          }
+          viewer.hidden = true;
+          viewer.setAttribute("aria-hidden", "true");
+          viewerImage.removeAttribute("src");
+          viewerImage.alt = "";
+          document.body.classList.remove("image-viewer-open");
+          scale = MIN_SCALE;
+          translateX = 0;
+          translateY = 0;
+          finishDrag();
+          applyTransform();
+          if (activeTrigger && typeof activeTrigger.focus === "function") {
+            activeTrigger.focus();
+          }
+          activeTrigger = null;
+        };
+
+        const openViewer = (image, trigger) => {
+          const source = image.currentSrc || image.src;
+          if (!source) {
+            return;
+          }
+
+          activeTrigger = trigger;
+          viewer.hidden = false;
+          viewer.setAttribute("aria-hidden", "false");
+          viewerImage.src = source;
+          viewerImage.alt = image.alt || "图片预览";
+          viewerCaption.textContent = image.alt || getFileName(source);
+          downloadButton.href = source;
+          downloadButton.download = getFileName(source);
+          document.body.classList.add("image-viewer-open");
+          resetTransform();
+          requestAnimationFrame(() => viewerDialog.focus());
+        };
+
+        previewableImages.forEach((image) => {
+          const triggerLink = image.closest("a.tweet-media-item");
+          const trigger = triggerLink || image;
+          image.classList.add("previewable-image");
+
+          if (!triggerLink) {
+            image.setAttribute("role", "button");
+            image.tabIndex = 0;
+            image.setAttribute("aria-label", `预览图片：${image.alt || "未命名图片"}`);
+          }
+
+          trigger.addEventListener("click", (event) => {
+            event.preventDefault();
+            openViewer(image, trigger);
+          });
+
+          if (!triggerLink) {
+            image.addEventListener("keydown", (event) => {
+              if (event.key !== "Enter" && event.key !== " ") {
+                return;
+              }
+              event.preventDefault();
+              openViewer(image, image);
+            });
+          }
+        });
+
+        closeButtons.forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.preventDefault();
+            closeViewer();
+          });
+        });
+
+        viewerDialog.addEventListener("click", (event) => {
+          event.stopPropagation();
+        });
+
+        zoomOutButton.addEventListener("click", () => updateScale(scale - ZOOM_STEP));
+        zoomInButton.addEventListener("click", () => updateScale(scale + ZOOM_STEP));
+        resetButton.addEventListener("click", resetTransform);
+
+        viewerViewport.addEventListener("pointerdown", (event) => {
+          if (viewer.hidden || event.button !== 0 || scale <= MIN_SCALE) {
+            return;
+          }
+          pointerId = event.pointerId;
+          pointerStartX = event.clientX;
+          pointerStartY = event.clientY;
+          translateStartX = translateX;
+          translateStartY = translateY;
+          viewerViewport.classList.add("is-dragging");
+          viewerViewport.setPointerCapture(event.pointerId);
+        });
+
+        viewerViewport.addEventListener("pointermove", (event) => {
+          if (pointerId !== event.pointerId) {
+            return;
+          }
+          translateX = translateStartX + (event.clientX - pointerStartX);
+          translateY = translateStartY + (event.clientY - pointerStartY);
+          applyTransform();
+        });
+
+        viewerViewport.addEventListener("pointerup", (event) => {
+          if (pointerId !== event.pointerId) {
+            return;
+          }
+          finishDrag();
+        });
+
+        viewerViewport.addEventListener("pointercancel", (event) => {
+          if (pointerId !== event.pointerId) {
+            return;
+          }
+          finishDrag();
+        });
+
+        viewerViewport.addEventListener(
+          "wheel",
+          (event) => {
+            if (viewer.hidden) {
+              return;
+            }
+            event.preventDefault();
+            updateScale(scale + (event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
+          },
+          { passive: false }
+        );
+
+        viewerImage.addEventListener("dblclick", () => {
+          updateScale(scale === 1 ? 2 : 1);
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (viewer.hidden) {
+            return;
+          }
+
+          if (event.key === "Escape") {
+            closeViewer();
+            return;
+          }
+
+          if (event.key === "+" || event.key === "=") {
+            event.preventDefault();
+            updateScale(scale + ZOOM_STEP);
+            return;
+          }
+
+          if (event.key === "-") {
+            event.preventDefault();
+            updateScale(scale - ZOOM_STEP);
+            return;
+          }
+
+          if (event.key === "0") {
+            event.preventDefault();
+            resetTransform();
+          }
+        });
+      });
+    })();
+  </script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container-low": "#f3f3f4",
+            "surface-variant": "#e2e2e2",
+            "surface-container-high": "#e8e8e8",
+            "on-primary-fixed-variant": "#474747",
+            "surface-bright": "#f9f9f9",
+            "surface-container-highest": "#e2e2e2",
+            "surface-tint": "#5e5e5e",
+            "primary-container": "#b2b2b2",
+            "surface": "#f9f9f9",
+            "primary-fixed": "#e2e2e2",
+            "primary-fixed-dim": "#c6c6c6",
+            "outline-variant": "#bbc9c7",
+            "on-background": "#1a1c1c",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#75f7ec",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#00504b",
+            "inverse-primary": "#c6c6c6",
+            "error": "#ba1a1a",
+            "on-primary-container": "#444444",
+            "tertiary": "#006a64",
+            "on-tertiary-container": "#004d49",
+            "tertiary-container": "#39c5bb",
+            "on-secondary-container": "#00716a",
+            "on-primary-fixed": "#1b1b1b",
+            "on-error-container": "#93000a",
+            "tertiary-fixed-dim": "#55dad0",
+            "on-error": "#ffffff",
+            "on-surface-variant": "#3c4948",
+            "secondary-container": "#75f7ec",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#55dad0",
+            "inverse-on-surface": "#f0f1f1",
+            "outline": "#6c7a78",
+            "surface-container": "#eeeeee",
+            "inverse-surface": "#2f3131",
+            "on-primary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#5e5e5e",
+            "on-surface": "#1a1c1c",
+            "on-secondary-fixed": "#00201e",
+            "tertiary-fixed": "#75f7ec",
+            "on-tertiary-fixed-variant": "#00504b",
+            "secondary": "#006a64",
+            "on-tertiary-fixed": "#00201e",
+            "background": "#f9f9f9",
+            "surface-dim": "#dadada"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            headline: ["Inter", "Noto Sans SC", "sans-serif"],
+            body: ["Inter", "Noto Sans SC", "sans-serif"],
+            label: ["Inter", "Noto Sans SC", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <link href="./site.css" rel="stylesheet" />
+  <style>
+    :root {
+      --font-heading: &#39;Inter&#39;, &#39;Noto Sans SC&#39;, sans-serif;
+      --font-body: &#39;Inter&#39;, &#39;Noto Sans SC&#39;, sans-serif;
+      --font-label: &#39;Inter&#39;, &#39;Noto Sans SC&#39;, sans-serif;
+      --font-ui: &#39;Inter&#39;, &#39;Noto Sans SC&#39;, sans-serif;
+    }
+  </style>
+  
+</head>
+
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <aside class="hidden md:flex flex-col h-screen sticky top-0 py-12 px-8 max-w-[280px] w-full bg-[#f9f9f9]/85 backdrop-blur-xl overflow-y-auto overscroll-contain">
+  <div class="mb-12">
+    <a class="block" href="./index.html">
+      
+      <h1 class="brand-title text-2xl font-black tracking-tighter text-zinc-900">X.com</h1>
+      <p class="tracking-tight font-bold opacity-50 text-xs mt-1">114514.</p>
+    </a>
+    <div class="mt-5">
+      <button class="theme-toggle" data-theme-toggle type="button">
+        <span class="material-symbols-outlined theme-toggle-icon">dark_mode</span>
+        <span class="theme-toggle-label">切换暗黑模式</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="space-y-6">
+    <a class="sidebar-link " href="./index.html">
+      <span class="material-symbols-outlined">home</span>
+      <span>首页</span>
+    </a>
+    <a class="sidebar-link sidebar-link-active" href="./about.html">
+      <span class="material-symbols-outlined">info</span>
+      <span>关于</span>
+    </a>
+  </nav>
+
+  
+
+  
+</aside>
+
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-5xl mx-auto px-6 py-5 mobile-page-padding">
+            <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">About</p>
+            <h2 class="text-3xl md:text-5xl font-black tracking-tighter">关于 Silent Curator</h2>
+          </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-6 py-10 pb-24 md:pb-12 mobile-page-padding">
+          <section class="content-card p-8 md:p-12 mb-8">
+            <div class="markdown-body article-markdown"><p>...</p>
+</div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/85 backdrop-blur-xl flex justify-around items-center py-4 px-6 z-50 mobile-bottom-nav">
+  <a class="text-zinc-400 flex flex-col items-center gap-1" href="./index.html">
+    <span class="material-symbols-outlined" >home</span>
+    <span class="text-[10px] font-bold">首页</span>
+  </a>
+  <a class="text-[#39c5bb] flex flex-col items-center gap-1" href="./about.html">
+    <span class="material-symbols-outlined">info</span>
+    <span class="text-[10px] font-bold">关于</span>
+  </a>
+  
+  <button class="text-zinc-400 flex flex-col items-center gap-1" data-theme-toggle type="button">
+    <span class="material-symbols-outlined theme-toggle-icon">dark_mode</span>
+    <span class="text-[10px] font-bold theme-toggle-label">暗黑</span>
+  </button>
+</nav>
+<script>
+  (() => {
+    const buttons = [...document.querySelectorAll("[data-theme-toggle]")];
+    const getLabel = (mode) => {
+      if (mode === "dark") return "切到浅色";
+      if (mode === "light") return "切到自动";
+      return "切到暗黑";
+    };
+    const nextMode = (mode) => (mode === "auto" ? "dark" : mode === "dark" ? "light" : "auto");
+    const updateButtons = () => {
+      const mode = document.documentElement.dataset.themeMode || "auto";
+      buttons.forEach((button) => {
+        const label = button.querySelector(".theme-toggle-label");
+        const icon = button.querySelector(".theme-toggle-icon");
+        if (label) label.textContent = getLabel(mode);
+        if (icon) icon.textContent = mode === "dark" ? "light_mode" : mode === "light" ? "routine" : "dark_mode";
+      });
+    };
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const mode = document.documentElement.dataset.themeMode || "auto";
+        window.__setSilentCuratorTheme(nextMode(mode));
+      });
+    });
+    window.addEventListener("silent-curator-theme-change", updateButtons);
+    updateButtons();
+  })();
+</script>
+
+  </body>
+</html>

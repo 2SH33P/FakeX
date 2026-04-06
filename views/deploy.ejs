@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "deploy", isStatic: false }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-6xl mx-auto px-6 py-5 mobile-page-padding">
+            <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">Deploy</p>
+            <h2 class="text-3xl font-black tracking-tighter">推送中心</h2>
+          </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto px-6 py-8 pb-24 md:pb-12 grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mobile-page-padding">
+          <section class="space-y-8">
+            <section class="content-card p-8">
+              <h3 class="panel-title">Git 图形化配置</h3>
+              <%- include("partials/flash", { flash }) %>
+              <form action="/deploy/save-config" class="space-y-6 mt-6" method="post">
+                <label class="form-field">
+                  <span>远程仓库地址</span>
+                  <input name="remoteUrl" placeholder="https://github.com/owner/repo.git" type="url" value="<%= deploy.remoteUrl || '' %>" />
+                </label>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <label class="form-field">
+                    <span>分支</span>
+                    <input name="branch" type="text" value="<%= deploy.branch || 'main' %>" />
+                  </label>
+                  <label class="form-field">
+                    <span>Personal Access Token</span>
+                    <input name="token" placeholder="不会出现在静态导出中" type="password" value="<%= deploy.token || '' %>" />
+                  </label>
+                </div>
+                <button class="px-6 py-3 rounded-full bg-tertiary-container text-white font-bold" type="submit">保存 Git 配置</button>
+              </form>
+            </section>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <form action="/deploy/generate" class="content-card p-8 flex flex-col justify-between gap-8" method="post">
+                <div>
+                  <h3 class="panel-title">生成静态页面</h3>
+                  <p class="text-on-surface-variant leading-relaxed">导出仅保留主页、关于页、推文详情和长文章详情。不会包含用户管理、编辑页、设置页和推送页。</p>
+                </div>
+                <button class="px-6 py-4 rounded-full bg-[#1b1b1b] text-white font-bold" type="submit">生成静态页面</button>
+              </form>
+
+              <form action="/deploy/push" class="content-card p-8 flex flex-col justify-between gap-8" method="post">
+                <div>
+                  <h3 class="panel-title">推送到远程仓库</h3>
+                  <p class="text-on-surface-variant leading-relaxed">会根据上方配置自动创建或更新 `origin`，提交当前工作区内容，并推送到指定分支。</p>
+                </div>
+                <button class="px-6 py-4 rounded-full bg-gradient-to-r from-secondary to-tertiary-container text-white font-bold" type="submit">立即推送</button>
+              </form>
+            </div>
+          </section>
+
+          <aside class="space-y-6">
+            <section class="content-card p-6">
+              <h3 class="panel-title">状态</h3>
+              <div class="space-y-4 text-sm">
+                <div class="status-row"><span>最近状态</span><span class="<%= deploy.lastPushStatus === 'error' ? 'text-error' : 'text-tertiary-container' %> font-bold"><%= deploy.lastPushStatus %></span></div>
+                <div class="status-row"><span>最近导出</span><span><%= deploy.lastGeneratedAt ? new Date(deploy.lastGeneratedAt).toLocaleString('zh-CN') : '未导出' %></span></div>
+                <div class="status-row"><span>最近推送</span><span><%= deploy.lastPushedAt ? new Date(deploy.lastPushedAt).toLocaleString('zh-CN') : '未推送' %></span></div>
+              </div>
+            </section>
+
+            <section class="content-card p-6">
+              <h3 class="panel-title">日志</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed break-all"><%= deploy.lastPushMessage || '等待操作。' %></p>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <%- include("partials/mobile-nav", { links, active: "deploy", isStatic: false }) %>
+  </body>
+</html>

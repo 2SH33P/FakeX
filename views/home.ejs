@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "home", isStatic }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl border-0">
+          <div class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-6 mobile-page-padding">
+            <div>
+              <% if (site.logoUrl) { %>
+                <img alt="<%= site.name %>" class="brand-logo brand-logo-inline mb-3" src="<%= site.logoUrl %>" />
+              <% } %>
+              <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">首页</p>
+              <h2 class="text-2xl md:text-3xl font-black tracking-tighter"><%= site.name %></h2>
+            </div>
+            <% if (!isStatic) { %>
+              <form action="<%= links.home() %>" class="relative w-full max-w-sm" method="get">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400">search</span>
+                <input class="w-full bg-surface-container-low border-none rounded-full py-3 pl-12 pr-4 text-sm focus:ring-2 focus:ring-tertiary-container" name="q" placeholder="搜索推文、文章、作者..." type="text" value="<%= q %>" />
+              </form>
+            <% } %>
+          </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto px-6 py-8 grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 mobile-page-padding">
+          <section class="space-y-8 pb-24 md:pb-12">
+            <%- include("partials/flash", { flash }) %>
+
+            <% if (searchSummary) { %>
+              <div class="rounded-2xl bg-surface-container-low px-5 py-4 text-sm text-on-surface-variant"><%= searchSummary %></div>
+            <% } %>
+
+            <% if (!isStatic) { %>
+              <section class="glass-panel rounded-[1.5rem] p-6 md:p-8 space-y-6">
+                <div class="flex items-start justify-between gap-6 flex-wrap">
+                  <div>
+                    <p class="panel-title mb-4">发布入口</p>
+                    <p class="text-on-surface-variant leading-relaxed">首页只保留两种入口：发送短推文、发送长文章。具体内容、用户和评论请在内容管理中图形化编辑。</p>
+                  </div>
+                  <div class="flex items-center gap-3 flex-wrap">
+                    <a class="px-6 py-3 rounded-full bg-[#1b1b1b] text-white text-sm font-bold" href="<%= links.editor('type=tweet') %>">发送短推文</a>
+                    <a class="px-6 py-3 rounded-full bg-gradient-to-r from-secondary to-tertiary-container text-white text-sm font-bold" href="<%= links.editor('type=article') %>">发送长文章</a>
+                  </div>
+                </div>
+              </section>
+            <% } %>
+
+            <% if (q) { %>
+              <section class="content-card p-6">
+                <h3 class="panel-title">搜索结果标题</h3>
+                <div class="space-y-4">
+                  <% posts.slice(0, 8).forEach((post) => { %>
+                    <a class="block group" href="<%= post.type === 'article' ? links.article(post.id) : links.tweet(post.id) %>">
+                      <p class="text-xs text-on-surface-variant mb-2"><%= post.type === 'article' ? '长文章' : '短推文' %></p>
+                      <p class="font-black leading-relaxed group-hover:text-tertiary-container transition-colors"><%- highlightText(post.title || post.previewExcerpt || post.authorName, q) %></p>
+                    </a>
+                  <% }) %>
+                </div>
+              </section>
+            <% } %>
+
+            <% if (featuredArticle) { %>
+              <article class="content-card p-8 md:p-10">
+                <div class="flex items-center gap-3 mb-5">
+                  <span class="metric-chip">长文章</span>
+                  <span class="text-xs text-on-surface-variant"><%= relativeTime(featuredArticle.publishedAt) %></span>
+                  <% if (featuredArticle.isTrending) { %>
+                    <span class="metric-chip metric-chip-accent"><%= featuredArticle.trendingLabel || '热门' %></span>
+                  <% } %>
+                </div>
+                <h3 class="text-3xl md:text-4xl font-black tracking-tight leading-tight mb-4">
+                  <a href="<%= links.article(featuredArticle.id) %>"><%= featuredArticle.title %></a>
+                </h3>
+                <p class="text-on-surface-variant leading-relaxed mb-6"><span class="user-name"><%= featuredArticle.authorName %></span> · <%= featuredArticle.authorBio %></p>
+                <% if (featuredArticle.heroImage && !featuredArticle.hasCustomExcerpt) { %>
+                  <a class="block overflow-hidden mb-6" href="<%= links.article(featuredArticle.id) %>">
+                    <img class="w-full aspect-[16/9] object-cover" src="<%= featuredArticle.heroImage %>" />
+                  </a>
+                <% } %>
+                <p class="text-on-surface-variant leading-relaxed mb-8"><%- q ? highlightText(featuredArticle.previewExcerpt, q) : highlightText(featuredArticle.previewExcerpt, '') %></p>
+                <div class="flex items-center justify-between gap-4 content-metrics">
+                  <div class="flex items-center gap-6 flex-wrap">
+                    <span class="content-metric"><span class="material-symbols-outlined text-sm">favorite</span><%= compactNumber(featuredArticle.likes) %> 点赞数</span>
+                    <span class="content-metric"><span class="material-symbols-outlined text-sm">share</span><%= compactNumber(featuredArticle.shares) %> 分享数</span>
+                  </div>
+                  <a class="text-sm font-black border-b-2 border-on-surface" href="<%= links.article(featuredArticle.id) %>">阅读全文</a>
+                </div>
+              </article>
+            <% } %>
+
+            <section class="space-y-6">
+              <% if (!posts.length) { %>
+                <div class="content-card p-8 text-on-surface-variant">没有搜索到内容。</div>
+              <% } %>
+              <% posts.forEach((post) => { %>
+                <% if (post.type === 'tweet') { %>
+                  <article class="content-card p-6 md:p-7">
+                    <div class="flex gap-4">
+                      <a class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0" href="<%= links.user(post.authorId) %>">
+                        <img alt="<%= post.authorName %>" class="w-full h-full object-cover" src="<%= post.authorAvatar %>" />
+                      </a>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                          <a class="font-black text-sm user-name" href="<%= links.user(post.authorId) %>"><%- q ? highlightText(post.authorName, q) : highlightText(post.authorName, '') %></a>
+                          <span class="text-xs text-on-surface-variant"><%= post.authorHandle %> · <%= relativeTime(post.publishedAt) %></span>
+                          <% if (post.isTrending) { %>
+                            <span class="metric-chip metric-chip-accent"><%= post.trendingLabel || '热门' %></span>
+                          <% } %>
+                        </div>
+                        <p class="text-base leading-relaxed text-on-surface"><%- q ? highlightText(post.previewExcerpt, q) : highlightText(post.previewExcerpt, '') %></p>
+                        <% if (post.images.length) { %>
+                          <div class="tweet-media-grid tweet-media-grid-<%= Math.min(post.images.length, 9) %> mt-5">
+                            <% post.images.slice(0, 9).forEach((image) => { %>
+                              <a class="tweet-media-item" href="<%= image.url %>" target="_blank" rel="noreferrer noopener">
+                                <img alt="<%= image.alt %>" data-previewable-image="true" src="<%= image.url %>" />
+                              </a>
+                            <% }) %>
+                          </div>
+                        <% } %>
+                        <div class="flex items-center gap-6 flex-wrap mt-6">
+                          <span class="content-metric"><span class="material-symbols-outlined text-base">favorite</span><%= compactNumber(post.likes) %> 点赞数</span>
+                          <span class="content-metric"><span class="material-symbols-outlined text-base">share</span><%= compactNumber(post.shares) %> 分享数</span>
+                          <a class="content-metric" href="<%= links.tweet(post.id) %>"><span class="material-symbols-outlined text-base">reply</span>查看详情</a>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                <% } %>
+              <% }) %>
+            </section>
+          </section>
+
+          <aside class="hidden lg:block space-y-8">
+            <section class="content-card p-6">
+              <h3 class="panel-title">热门</h3>
+              <% if (trendingPosts.length) { %>
+                <div class="space-y-5">
+                  <% trendingPosts.forEach((post, index) => { %>
+                    <a class="block group" href="<%= post.type === 'article' ? links.article(post.id) : links.tweet(post.id) %>">
+                      <p class="text-xs <%= index === 0 ? 'text-tertiary-container' : 'text-zinc-400' %> font-bold mb-2"><%= post.trendingLabel || `#${index + 1} 热门` %></p>
+                      <p class="font-bold text-sm leading-relaxed group-hover:text-tertiary-container transition-colors"><%= post.title || post.authorName %></p>
+                      <p class="text-xs text-on-surface-variant mt-2"><span class="user-name"><%= post.authorName %></span> · <%= compactNumber(post.likes) %> 点赞</p>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } else { %>
+              <div class="rounded-2xl bg-surface-container-low p-5 text-sm leading-relaxed text-on-surface-variant">
+                  当前没有热门内容。
+                </div>
+              <% } %>
+            </section>
+
+            <section class="content-card p-6">
+              <h3 class="panel-title">关于</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed mb-5"><%= site.tagline %></p>
+              <a class="inline-flex items-center gap-2 text-sm font-bold text-tertiary-container" href="<%= links.about() %>">
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+                查看关于页面
+              </a>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <%- include("partials/mobile-nav", { links, active: "home", isStatic }) %>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "users", isStatic: false }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-6xl mx-auto px-6 py-5 mobile-page-padding">
+            <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">Users</p>
+            <h2 class="text-3xl font-black tracking-tighter">用户管理</h2>
+          </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto px-6 py-8 pb-24 md:pb-12 grid lg:grid-cols-[320px_minmax(0,1fr)] gap-8 mobile-page-padding">
+          <aside class="space-y-4">
+            <%- include("partials/flash", { flash }) %>
+            <form action="/users/delete" class="space-y-4" method="post">
+              <div class="flex items-center justify-between gap-4 flex-wrap">
+                <label class="inline-flex items-center gap-3 text-sm font-bold">
+                  <input id="select-all-users" type="checkbox" />
+                  全选未引用用户
+                </label>
+                <button class="px-5 py-3 rounded-full bg-[#1b1b1b] text-white text-sm font-bold" type="submit">批量删除</button>
+              </div>
+
+              <% users.forEach((user) => { %>
+                <% const usage = usageById?.[user.id] || { posts: 0, comments: 0, replies: 0, total: 0 }; %>
+                <% const canDelete = usage.total === 0 && users.length > 1; %>
+                <article class="content-card p-4 <%= selectedUser && selectedUser.id === user.id ? 'ring-2 ring-tertiary-container/40' : '' %>">
+                  <div class="flex gap-4 items-center">
+                    <label class="inline-flex items-center gap-2 text-sm font-bold flex-shrink-0">
+                      <input class="user-checkbox" name="ids" type="checkbox" value="<%= user.id %>" <%= canDelete ? '' : 'disabled' %> />
+                      选择
+                    </label>
+                    <a class="flex gap-4 items-center min-w-0 flex-1" href="/users?id=<%= user.id %>">
+                      <img alt="<%= user.name %>" class="w-12 h-12 rounded-full object-cover" src="<%= user.avatar %>" />
+                      <div class="min-w-0">
+                        <p class="font-black truncate user-name"><%= user.name %></p>
+                        <p class="text-sm text-on-surface-variant truncate"><%= displayHandle(user.handle) %></p>
+                      </div>
+                    </a>
+                  </div>
+                  <div class="mt-3 text-xs text-on-surface-variant leading-relaxed">
+                    发布 <%= usage.posts %>，评论 <%= usage.comments %>，回复 <%= usage.replies %>
+                    <% if (!canDelete) { %>
+                      · <%= usage.total > 0 ? '当前仍被内容引用，不能删除' : '至少需要保留一个用户' %>
+                    <% } %>
+                  </div>
+                </article>
+              <% }) %>
+            </form>
+          </aside>
+
+          <section class="content-card p-8">
+            <h3 class="panel-title">编辑用户</h3>
+            <form action="/users/save" class="space-y-6" method="post">
+              <input name="originalId" type="hidden" value="<%= selectedUser?.id || '' %>" />
+              <div class="grid md:grid-cols-2 gap-6">
+                <label class="form-field">
+                  <span>用户 ID</span>
+                  <input name="id" pattern="[A-Za-z0-9_]+" placeholder="例如 Deep_Forest" spellcheck="false" title="仅支持大小写字母、数字和下划线" type="text" value="<%= selectedUser?.id || '' %>" />
+                </label>
+                <label class="form-field">
+                  <span>用户名称</span>
+                  <input name="name" type="text" value="<%= selectedUser?.name || '' %>" />
+                </label>
+              </div>
+              <p class="text-xs text-on-surface-variant -mt-3">用户 ID 仅支持大小写字母、数字和下划线 `_`，并且会按你输入的大小写保存。</p>
+
+              <div class="grid md:grid-cols-2 gap-6">
+                <label class="form-field">
+                  <span>用户 Handle</span>
+                  <input name="handle" pattern="[A-Za-z0-9_]+" placeholder="例如 Real_Double_Sheep" spellcheck="false" title="仅支持大小写字母、数字和下划线" type="text" value="<%= selectedUser?.handle || '' %>" />
+                </label>
+                <label class="form-field">
+                  <span>身份描述</span>
+                  <input name="role" type="text" value="<%= selectedUser?.role || '' %>" />
+                </label>
+              </div>
+              <p class="text-xs text-on-surface-variant -mt-3">用户 Handle 也仅支持大小写字母、数字和下划线 `_`。留空时会默认使用用户 ID。</p>
+
+              <label class="form-field">
+                <span>头像外链</span>
+                <input name="avatar" type="url" value="<%= selectedUser?.avatar || '' %>" />
+              </label>
+
+              <label class="form-field">
+                <span>个性签名</span>
+                <textarea name="bio" rows="5"><%= selectedUser?.bio || '' %></textarea>
+              </label>
+
+              <div class="flex items-center gap-4 flex-wrap">
+                <button class="px-6 py-3 rounded-full bg-tertiary-container text-white font-bold" type="submit">保存用户</button>
+                <a class="px-6 py-3 rounded-full bg-surface-container-low text-sm font-bold" href="/users">新建空白用户</a>
+                <% if (selectedUser) { %>
+                  <a class="px-6 py-3 rounded-full bg-surface-container-low text-sm font-bold" href="<%= links.user(selectedUser.id) %>">查看主页</a>
+                <% } %>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <%- include("partials/mobile-nav", { links, active: "manage", isStatic: false }) %>
+    <script>
+      const selectAllUsers = document.getElementById("select-all-users");
+      const userCheckboxes = [...document.querySelectorAll(".user-checkbox:not(:disabled)")];
+      if (selectAllUsers) {
+        selectAllUsers.addEventListener("change", () => {
+          userCheckboxes.forEach((checkbox) => {
+            checkbox.checked = selectAllUsers.checked;
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

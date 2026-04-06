@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <%- include("partials/head", { pageTitle, links }) %>
+  <body class="bg-surface text-on-surface">
+    <div class="app-shell">
+      <%- include("partials/sidebar", { site, links, active: "", isStatic }) %>
+
+      <main class="flex-1 min-h-screen">
+        <header class="sticky top-0 z-40 bg-[#f9f9f9]/85 backdrop-blur-xl">
+          <div class="max-w-5xl mx-auto px-6 py-5 mobile-page-padding flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-4">
+              <img alt="<%= user.name %>" class="w-16 h-16 rounded-full object-cover" src="<%= user.avatar %>" />
+              <div>
+                <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-2">Profile</p>
+                <h2 class="text-3xl font-black tracking-tighter user-name"><%= user.name %></h2>
+                <p class="text-sm text-on-surface-variant mt-2"><%= displayHandle(user.handle) %> · <%= user.role || '作者' %></p>
+              </div>
+            </div>
+            <a class="inline-flex items-center gap-2 text-sm text-on-surface-variant" href="<%= links.home() %>" onclick="if (history.length > 1) { event.preventDefault(); history.back(); }">
+              <span class="material-symbols-outlined text-base">arrow_back</span>
+              返回上一页
+            </a>
+          </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-6 py-10 pb-24 md:pb-12 mobile-page-padding">
+          <section class="content-card p-8 mb-8">
+            <h3 class="panel-title">个性签名</h3>
+            <p class="text-on-surface-variant leading-relaxed"><%= user.bio || '这个用户还没有填写个性签名。' %></p>
+          </section>
+
+          <section>
+            <h3 class="panel-title mb-5">发布的作品</h3>
+            <div class="space-y-6">
+              <% if (!posts.length) { %>
+                <div class="content-card p-8 text-on-surface-variant">这个用户还没有发布内容。</div>
+              <% } %>
+              <% posts.forEach((post) => { %>
+                <article class="content-card p-6">
+                  <div class="flex items-center gap-3 mb-4">
+                    <span class="metric-chip"><%= post.type === 'article' ? '长文章' : '短推文' %></span>
+                    <span class="text-xs text-on-surface-variant"><%= relativeTime(post.publishedAt) %></span>
+                  </div>
+                  <% if (post.type === 'article') { %>
+                    <h4 class="text-2xl font-black tracking-tight mb-3">
+                      <a href="<%= links.article(post.id) %>"><%= post.title || '未命名长文章' %></a>
+                    </h4>
+                  <% } %>
+                  <p class="text-on-surface-variant leading-relaxed"><%= post.previewExcerpt %></p>
+                </article>
+              <% }) %>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <%- include("partials/mobile-nav", { links, active: "", isStatic }) %>
+  </body>
+</html>

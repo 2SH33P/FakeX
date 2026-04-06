@@ -1,0 +1,65 @@
+<aside class="hidden md:flex flex-col h-screen sticky top-0 py-12 px-8 max-w-[280px] w-full bg-[#f9f9f9]/85 backdrop-blur-xl overflow-y-auto overscroll-contain">
+  <div class="mb-12">
+    <a class="block" href="<%= links.home() %>">
+      <% if (site.logoUrl) { %>
+        <img alt="<%= site.name %>" class="brand-logo mb-4" src="<%= site.logoUrl %>" />
+      <% } %>
+      <h1 class="brand-title text-2xl font-black tracking-tighter text-zinc-900"><%= site.name %></h1>
+      <p class="tracking-tight font-bold opacity-50 text-xs mt-1"><%= site.tagline %></p>
+    </a>
+    <div class="mt-5">
+      <button class="theme-toggle" data-theme-toggle type="button">
+        <span class="material-symbols-outlined theme-toggle-icon">dark_mode</span>
+        <span class="theme-toggle-label">切换暗黑模式</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="space-y-6">
+    <a class="sidebar-link <%= active === 'home' ? 'sidebar-link-active' : '' %>" href="<%= links.home() %>">
+      <span class="material-symbols-outlined">home</span>
+      <span>首页</span>
+    </a>
+    <a class="sidebar-link <%= active === 'about' ? 'sidebar-link-active' : '' %>" href="<%= links.about() %>">
+      <span class="material-symbols-outlined">info</span>
+      <span>关于</span>
+    </a>
+  </nav>
+
+  <% if (!isStatic) { %>
+    <div class="mt-10">
+      <p class="text-[10px] tracking-[0.28em] uppercase text-zinc-400 mb-5">管理</p>
+      <nav class="space-y-6">
+        <a class="sidebar-link <%= active === 'manage' ? 'sidebar-link-active' : '' %>" href="<%= links.managePosts() %>">
+          <span class="material-symbols-outlined">article</span>
+          <span>内容</span>
+        </a>
+        <a class="sidebar-link <%= active === 'users' ? 'sidebar-link-active' : '' %>" href="<%= links.usersAdmin() %>">
+          <span class="material-symbols-outlined">group</span>
+          <span>用户</span>
+        </a>
+        <a class="sidebar-link <%= active === 'settings' ? 'sidebar-link-active' : '' %>" href="<%= links.settings() %>">
+          <span class="material-symbols-outlined">tune</span>
+          <span>设置</span>
+        </a>
+        <a class="sidebar-link <%= active === 'deploy' ? 'sidebar-link-active' : '' %>" href="<%= links.deploy() %>">
+          <span class="material-symbols-outlined">cloud_upload</span>
+          <span>推送</span>
+        </a>
+      </nav>
+    </div>
+  <% } %>
+
+  <% if (!isStatic) { %>
+    <div class="mt-auto space-y-4">
+      <a class="w-full py-4 px-6 bg-on-primary-fixed text-on-primary rounded-full font-bold transition-transform scale-95 active:scale-90 flex items-center justify-center gap-2" href="<%= links.editor('type=tweet') %>">
+        <span class="material-symbols-outlined text-base">edit</span>
+        发送短推文
+      </a>
+      <a class="w-full py-4 px-6 rounded-full font-bold transition-transform scale-95 active:scale-90 flex items-center justify-center gap-2 text-white bg-gradient-to-r from-secondary to-tertiary-container" href="<%= links.editor('type=article') %>">
+        <span class="material-symbols-outlined text-base">edit_note</span>
+        发送长文章
+      </a>
+    </div>
+  <% } %>
+</aside>

@@ -1,0 +1,18 @@
+{
+  "name": "The Fake X",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist X-inspired publishing site with Node.js backend",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "generate": "node scripts/generate-static.js",
+    "push:remote": "node scripts/push-remote.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "marked": "^15.0.12"
+  }
+}

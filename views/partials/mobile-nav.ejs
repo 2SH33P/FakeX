@@ -1,0 +1,52 @@
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/85 backdrop-blur-xl flex justify-around items-center py-4 px-6 z-50 mobile-bottom-nav">
+  <a class="<%= active === 'home' ? 'text-[#39c5bb]' : 'text-zinc-400' %> flex flex-col items-center gap-1" href="<%= links.home() %>">
+    <span class="material-symbols-outlined" <%= active === 'home' ? "style=\"font-variation-settings: 'FILL' 1;\"" : '' %>>home</span>
+    <span class="text-[10px] font-bold">首页</span>
+  </a>
+  <a class="<%= active === 'about' ? 'text-[#39c5bb]' : 'text-zinc-400' %> flex flex-col items-center gap-1" href="<%= links.about() %>">
+    <span class="material-symbols-outlined">info</span>
+    <span class="text-[10px] font-bold">关于</span>
+  </a>
+  <% if (!isStatic) { %>
+    <a class="<%= active === 'manage' ? 'text-[#39c5bb]' : 'text-zinc-400' %> flex flex-col items-center gap-1" href="<%= links.managePosts() %>">
+      <span class="material-symbols-outlined">article</span>
+      <span class="text-[10px] font-bold">内容</span>
+    </a>
+    <a class="<%= active === 'deploy' ? 'text-[#39c5bb]' : 'text-zinc-400' %> flex flex-col items-center gap-1" href="<%= links.deploy() %>">
+      <span class="material-symbols-outlined">cloud_upload</span>
+      <span class="text-[10px] font-bold">推送</span>
+    </a>
+  <% } %>
+  <button class="text-zinc-400 flex flex-col items-center gap-1" data-theme-toggle type="button">
+    <span class="material-symbols-outlined theme-toggle-icon">dark_mode</span>
+    <span class="text-[10px] font-bold theme-toggle-label">暗黑</span>
+  </button>
+</nav>
+<script>
+  (() => {
+    const buttons = [...document.querySelectorAll("[data-theme-toggle]")];
+    const getLabel = (mode) => {
+      if (mode === "dark") return "切到浅色";
+      if (mode === "light") return "切到自动";
+      return "切到暗黑";
+    };
+    const nextMode = (mode) => (mode === "auto" ? "dark" : mode === "dark" ? "light" : "auto");
+    const updateButtons = () => {
+      const mode = document.documentElement.dataset.themeMode || "auto";
+      buttons.forEach((button) => {
+        const label = button.querySelector(".theme-toggle-label");
+        const icon = button.querySelector(".theme-toggle-icon");
+        if (label) label.textContent = getLabel(mode);
+        if (icon) icon.textContent = mode === "dark" ? "light_mode" : mode === "light" ? "routine" : "dark_mode";
+      });
+    };
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const mode = document.documentElement.dataset.themeMode || "auto";
+        window.__setSilentCuratorTheme(nextMode(mode));
+      });
+    });
+    window.addEventListener("silent-curator-theme-change", updateButtons);
+    updateButtons();
+  })();
+</script>
