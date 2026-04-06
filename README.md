@@ -1,6 +1,8 @@
-# Silent Curator
+# The Fake X
 
-一个使用 Node.js 和 EJS 构建的极简内容站点，风格参考 `x.com`，并保留了当前项目中 `examples` 提供的黑 / 白 / `#39c5bb` 视觉路线。
+一个使用 Node.js 和 EJS 构建的极简内容站点。
+
+> 由 GPT 5.4 耗费三个小时造就。
 
 ## 功能
 
@@ -222,28 +224,4 @@ https://fontsapi.zeoseven.com/256/main/result.css
 - `系统界面字体外链`：`https://fontsapi.zeoseven.com/256/main/result.css`
 - `系统界面字体名称`：`Huiwen-mincho`
 
-### 4. 常见问题
 
-为什么改了 `font-heading` 之后正文字体没有变化？
-
-- 因为这是正常行为。`font-heading` 只影响标题和用户名，正文应使用 `font-body`。
-
-为什么看起来只有 UI 字体生效？
-
-- 最常见原因是自定义 CSS 中用了中文引号，例如 `“ ”` 或 `‘ ’`。
-- 正确写法必须使用英文引号：`"Huiwen-mincho"`。
-- 例如下面这种写法是错误的：
-
-```css
-:root {
-  --font-heading: "Huiwen-mincho“;
-}
-```
-
-正确写法：
-
-```css
-:root {
-  --font-heading: "Huiwen-mincho";
-}
-```
